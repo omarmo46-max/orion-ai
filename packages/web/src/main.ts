@@ -38,7 +38,7 @@ async function main(): Promise<void> {
   if (config.trustProxy.mode === "off" && config.publicUrl.startsWith("https://")) log("web: WEB_TRUST_PROXY=off behind https: everyone will share one address for rate limits");
 
   const provisioner = config.agentsDir
-    ? new LocalProcessProvisioner({ baseDir: config.agentsDir, secretKey: config.secretKey, log, passEnv: process.env, ...(config.agentDefaults.entry ? { entry: config.agentDefaults.entry } : {}), ...(config.agentDefaults.model ? { model: config.agentDefaults.model } : {}), ...(config.agentDefaults.anthropicApiKey ? { anthropicApiKey: config.agentDefaults.anthropicApiKey } : {}) })
+    ? new LocalProcessProvisioner({ baseDir: config.agentsDir, secretKey: config.secretKey, log, passEnv: process.env, ...(config.agentDefaults.entry ? { entry: config.agentDefaults.entry } : {}), ...(config.agentDefaults.model ? { model: config.agentDefaults.model } : {}), ...(config.agentDefaults.anthropicApiKey ? { anthropicApiKey: config.agentDefaults.anthropicApiKey } : {}), ...(config.agentDefaults.composioApiKey ? { composioApiKey: config.agentDefaults.composioApiKey, composioToolkits: config.agentDefaults.composioToolkits } : {}) })
     : undefined;
   await provisioner?.restoreAll();
   const server = createWebServer({ store, mailer, config, log, ...(provisioner ? { provisioner } : {}) });

@@ -122,3 +122,16 @@ describe("local provisioner", () => {
     expect(fs.existsSync(path.join(base, "agents", "u1", "a2"))).toBe(false);
   });
 });
+
+describe("apps for assistants created from the site", () => {
+  it("passes the Composio key and allows any app in router mode", async () => {
+    const base = tmp();
+    const entry = path.join(base, "main.js");
+    fs.writeFileSync(entry, "");
+    const spawned: any[] = [];
+    const child: any = Object.assign(new (require("node:events").EventEmitter)(), { exitCode: null, kill() { child.emit("exit", 0); } });
+    const p = new LocalProcessProvisioner({ baseDir: base, secretKey: KEY, entry, composioApiKey: "ck_demo", composioToolkits: "all", spawn: (_c, _a, o) => (spawned.push(o), child), freePort: async () => 45130, fetchImpl: (async () => new Response("{}")) as any, sleep: async () => {} });
+    await p.create({ userId: "u1", agentId: "a1", name: "x", ownerName: "o" });
+    expect(spawned[0].env).toMatchObject({ COMPOSIO_API_KEY: "ck_demo", COMPOSIO_TOOLKITS: "all", COMPOSIO_MODE: "router" });
+  });
+});

@@ -62,3 +62,7 @@ WEB_DATA_DIR=... WEB_AGENTS_DIR=... WEB_BACKUP_KEY=... node dist/main.js restore
 ```
 
 It refuses to overwrite folders that already hold data unless you add `--force`. Then start the site; assistants are started again from the restored registry. Needs `tar` on the machine.
+
+## Connecting GitHub, Gmail and other apps
+
+The Apps page lets a person sign in to GitHub, Gmail, Calendar, Notion, Slack, Linear, HubSpot, Drive, Outlook and any other app by name (a field accepts any app slug). It works through Composio, so the assistant needs `COMPOSIO_API_KEY`. For assistants this site creates, set `WEB_AGENT_COMPOSIO_API_KEY` (and optionally `WEB_AGENT_COMPOSIO_TOOLKITS`, default `all`, which switches the assistant to router mode). The person signs in on each app's own page; the assistant never sees the password.

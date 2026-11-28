@@ -35,7 +35,7 @@ export function appsPage(c: SecCtx, d: Rec): string {
   const avail: string[] = Array.isArray(d.available) ? d.available : [];
   const offer = [...popular.filter((p) => avail.includes(p)), ...avail.filter((a) => !popular.includes(a))].filter((a) => !have.has(a)).slice(0, 60);
   const grid = offer.map((slug) => `<form method="post" action="/app/apps/connect" class="chip">${hidden(c)}<input type="hidden" name="toolkit" value="${esc(slug)}"><button class="btn ghost sm" type="submit">${esc(slug)}</button></form>`).join("");
-  return panel("Connected", rows.length ? table(["App", "Status", ""], rows) : empty("No apps connected yet.")) + panel("Connect an app", `<p class="muted" style="margin-bottom:14px">You sign in to each app on its own page. Your assistant never sees your password, and you can disconnect it at any time.</p><div class="chips">${grid || empty("No more apps are enabled on your assistant.")}</div>`);
+  return panel("Connected", rows.length ? table(["App", "Status", ""], rows) : empty("No apps connected yet.")) + panel("Connect an app", `<p class="muted" style="margin-bottom:14px">You sign in to each app on its own page. Your assistant never sees your password, and you can disconnect it at any time.</p><div class="chips">${grid || empty("No more apps are enabled on your assistant.")}</div><form method="post" action="/app/apps/connect" class="row" style="margin-top:18px">${hidden(c)}<input type="text" name="toolkit" required maxlength="60" pattern="[A-Za-z0-9_\\-]{2,60}" placeholder="Any other app, for example gitlab, jira, stripe, airtable" style="max-width:420px"><button class="btn sm" type="submit">Connect</button></form>`);
 }
 
 export function channelsPage(_c: SecCtx, d: Rec): string {

@@ -57,6 +57,9 @@ export interface LocalProvisionerOptions {
   entry?: string;
   model?: string;
   anthropicApiKey?: string;
+  /** Lets each assistant connect GitHub, Gmail, Notion, Slack and hundreds more from the dashboard (Composio). */
+  composioApiKey?: string;
+  composioToolkits?: string;
   /** Extra settings copied into every assistant (for example ORION_BROWSER_PATH). Only keys starting with ORION_ or WEB_AGENT_PASS_. */
   passEnv?: NodeJS.ProcessEnv;
   spawn?: (cmd: string, args: string[], opts: { env: NodeJS.ProcessEnv; cwd: string; stdio: "ignore" | "pipe" | Array<"ignore" | "pipe" | "inherit"> }) => ChildProcess;
@@ -158,6 +161,13 @@ export class LocalProcessProvisioner implements AgentProvisioner {
     const model = i.model ?? this.o.model;
     if (model) env.ORION_MODEL = model;
     if (this.o.anthropicApiKey) env.ANTHROPIC_API_KEY = this.o.anthropicApiKey;
+    if (this.o.composioApiKey) {
+      env.COMPOSIO_API_KEY = this.o.composioApiKey;
+      const tk = this.o.composioToolkits?.trim() || "all";
+      env.COMPOSIO_TOOLKITS = tk;
+      // With every app allowed the tool list is too long to hand to the model at once; router mode keeps it short.
+      if (/^(all|\*)$/i.test(tk)) env.COMPOSIO_MODE = "router";
+    }
     if (i.webCallback) {
       env.ORION_WEB_URL = i.webCallback.url;
       env.ORION_WEB_SECRET = i.webCallback.secret;

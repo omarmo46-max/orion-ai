@@ -38,7 +38,7 @@ export interface WebConfig {
   contactEmail?: string;
   governingLaw?: string;
   /** Settings every assistant created from the dashboard starts with. */
-  agentDefaults: { model?: string; anthropicApiKey?: string; entry?: string };
+  agentDefaults: { model?: string; anthropicApiKey?: string; entry?: string; composioApiKey?: string; composioToolkits: string };
 }
 
 const truthy = (v: string | undefined) => v !== undefined && /^(1|true|yes)$/i.test(v.trim());
@@ -125,6 +125,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, randomKey: () =
     ...(env.WEB_CONTACT_EMAIL?.trim() ? { contactEmail: env.WEB_CONTACT_EMAIL.trim() } : {}),
     ...(env.WEB_GOVERNING_LAW?.trim() ? { governingLaw: env.WEB_GOVERNING_LAW.trim() } : {}),
     maxAgentsPerUser: Math.max(1, Math.min(20, Number(env.WEB_MAX_AGENTS_PER_USER?.trim() || 3) || 3)),
-    agentDefaults: { ...(agentModel ? { model: agentModel } : {}), ...(agentKey ? { anthropicApiKey: agentKey } : {}), ...(agentEntry ? { entry: agentEntry } : {}) },
+    agentDefaults: { composioToolkits: env.WEB_AGENT_COMPOSIO_TOOLKITS?.trim() || "all", ...(env.WEB_AGENT_COMPOSIO_API_KEY?.trim() ? { composioApiKey: env.WEB_AGENT_COMPOSIO_API_KEY.trim() } : {}), ...(agentModel ? { model: agentModel } : {}), ...(agentKey ? { anthropicApiKey: agentKey } : {}), ...(agentEntry ? { entry: agentEntry } : {}) },
   };
 }
