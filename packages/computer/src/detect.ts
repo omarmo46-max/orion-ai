@@ -10,6 +10,7 @@
  */
 import { DEFAULT_DESKTOPD_URL, DesktopdBackend, DesktopdClient, type DesktopdHealth } from "./desktopd.js";
 import { DEFAULT_MARITIME_MCP_URL, MaritimeMcpBackend } from "./maritime.js";
+import { LocalBrowserBackend, findBrowser, playwrightLauncher, type LocalBrowserLauncher } from "./local.js";
 import type { ComputerBackend, ComputerMode, Logger } from "./types.js";
 
 export interface DetectComputerOptions {
@@ -27,6 +28,17 @@ export interface DetectComputerOptions {
   expectDesktopd?: boolean;
   /** Total time to wait for desktopd when polling. Default 60 s. */
   desktopdWaitMs?: number;
+  /**
+   * Folder for the local browser's profile. Giving it turns the local browser on as the last choice
+   * of "auto" (no desktopd, no Maritime key) and lets mode "local" work. Unset: local is off in auto.
+   */
+  localDir?: string;
+  /** RAFEEQ_BROWSER_PATH: the Chromium or Chrome to drive. Otherwise common install paths are tried. */
+  localBrowserPath?: string;
+  /** Test seam: replaces the real Playwright launcher. */
+  localLauncher?: LocalBrowserLauncher;
+  /** Test seam: replaces the file check used to find a browser. */
+  browserExists?: (path: string) => boolean;
   fetchImpl?: typeof fetch;
   logger?: Logger;
   /** Test seams for the backoff sleep and the clock it is measured against. */
@@ -90,6 +102,14 @@ export async function detectComputer(opts: DetectComputerOptions): Promise<Compu
       logger: log,
     });
   };
+  const local = () => {
+    if (!opts.localDir && !opts.localLauncher) throw new Error("computer mode \"local\" needs a profile folder (the server passes one)");
+    return new LocalBrowserBackend({
+      launcher: opts.localLauncher ?? playwrightLauncher({ profileDir: opts.localDir!, ...(opts.localBrowserPath ? { executablePath: opts.localBrowserPath } : {}), logger: log }),
+      logger: log,
+      ...(opts.localDir ? { profileDir: opts.localDir } : {}),
+    });
+  };
   const probe = (waitMs: number) =>
     waitForDesktopd({
       client: new DesktopdClient({ url: desktopdUrl, fetchImpl: opts.fetchImpl }),
@@ -110,6 +130,8 @@ export async function detectComputer(opts: DetectComputerOptions): Promise<Compu
     }
     case "maritime":
       return maritime();
+    case "local":
+      return local();
     case "auto": {
       // With the platform flag a slow start is expected, so the probe gets the full budget.
       const health = await probe(opts.expectDesktopd ? waitMs : 0);
@@ -127,10 +149,15 @@ export async function detectComputer(opts: DetectComputerOptions): Promise<Compu
         log(`desktop: Maritime hosted computer (${maritimeUrl})`);
         return maritime();
       }
-      log("desktop: none (no desktopd, no Maritime key)");
+      // No Maritime anywhere: a browser on this machine, when there is one and the server allowed it.
+      if (opts.localLauncher || (opts.localDir && findBrowser(opts.localBrowserPath, opts.browserExists))) {
+        log("desktop: local headless browser (no Maritime)");
+        return local();
+      }
+      log("desktop: none (no desktopd, no Maritime key, no local browser found)");
       return undefined;
     }
     default:
-      throw new Error(`unknown computer mode "${String(opts.mode)}"; use auto, desktopd, maritime or none`);
+      throw new Error(`unknown computer mode "${String(opts.mode)}"; use auto, desktopd, maritime, local or none`);
   }
 }

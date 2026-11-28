@@ -1,5 +1,5 @@
 /**
- * `orion connect`: show how a human links their iMessage to the agent.
+ * `rafeeq connect`: show how a human links their iMessage to the agent.
  * Inkbox runs a shared router number; texting `connect @handle` to it opens a
  * dedicated iMessage thread with the agent.
  */
@@ -9,7 +9,7 @@ import type { CliContext } from "../context.js";
 import { CliError } from "../io.js";
 import { makeProvisioner } from "../inkbox-client.js";
 import { readSecrets } from "../secrets.js";
-import { loadConfig } from "@orion-ai/core";
+import { loadConfig } from "@rafeeq-ai/core";
 
 export interface ConnectTarget {
   apiKey: string;
@@ -29,9 +29,9 @@ export function decodeDataUrl(dataUrl: string): { mimeType: string; bytes: Buffe
 export function resolveConnectTarget(ctx: CliContext): ConnectTarget {
   const secrets = readSecrets(ctx.dataDir);
   const apiKey = ctx.env.INKBOX_ADMIN_API_KEY ?? secrets?.apiKey ?? ctx.env.INKBOX_API_KEY;
-  if (!apiKey) throw new CliError("No Inkbox key. Set INKBOX_ADMIN_API_KEY or run `orion init` with it.");
+  if (!apiKey) throw new CliError("No Inkbox key. Set INKBOX_ADMIN_API_KEY or run `rafeeq init` with it.");
   const handle = secrets?.handle ?? ctx.env.INKBOX_AGENT_HANDLE ?? loadConfig(ctx.state(), ctx.env).agent.handle;
-  if (!handle) throw new CliError("No agent handle. Run `orion init --handle <handle>` first.");
+  if (!handle) throw new CliError("No agent handle. Run `rafeeq init --handle <handle>` first.");
   return { apiKey, handle };
 }
 
@@ -43,7 +43,7 @@ export async function printConnect(ctx: CliContext, target: ConnectTarget, qrFil
   ctx.print();
   ctx.print(c.bold("Connect your iMessage"));
   ctx.print(`  1. Text ${c.cyan(command)} to ${c.cyan(info.number)}`);
-  ctx.print(`  2. A new thread from your Orion appears. Say hi.`);
+  ctx.print(`  2. A new thread from your Rafeeq appears. Say hi.`);
   if (info.smsLink) ctx.print(`  Tap-to-text link: ${info.smsLink}`);
   if (qrFile && info.qrPngDataUrl) {
     const decoded = decodeDataUrl(info.qrPngDataUrl);

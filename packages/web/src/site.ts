@@ -8,6 +8,8 @@ export interface PageCtx {
   signedIn: boolean;
   path: string;
   publicUrl?: string;
+  contact?: string;
+  governingLaw?: string;
 }
 
 const NAV: Array<[string, string]> = [["/features", "Features"], ["/security", "Security"], ["/faq", "FAQ"]];
@@ -169,10 +171,34 @@ export function faq(c: PageCtx): string {
   return layout(c, { title: "FAQ", body: `<section class="phead"><div class="wrap"><div class="eyebrow">FAQ</div><h1>Frequently asked questions</h1></div></section><section class="sec"><div class="wrap narrow">${q.map(([a, b]) => `<details><summary>${a}</summary><p>${b}</p></details>`).join("")}</div></section>` });
 }
 
+const LEGAL_UPDATED = "28 November 2026";
+
 export function legal(c: PageCtx, kind: "terms" | "privacy"): string {
   const t = kind === "terms";
-  const body = t
-    ? `<h2>Using the service</h2><p>You must be at least 18 years old. You are responsible for what you ask your assistant to do and for keeping your account secure.</p><h2>Your content and connections</h2><p>You decide which apps to connect. You can disconnect them at any time.</p><h2>Acceptable use</h2><p>Do not use the service to break the law, to harm others or to attack other systems.</p><h2>Changes</h2><p>We will post changes here before they take effect.</p>`
-    : `<h2>What we store</h2><p>Your email address, name, a hashed password, and the settings you save. API keys and tokens you add are encrypted.</p><h2>What we do not do</h2><p>We do not sell your data.</p><h2>Your choices</h2><p>You can export your data and delete your account from the dashboard.</p><h2>Contact</h2><p>Questions about this policy can be sent to the address shown in your dashboard.</p>`;
-  return layout(c, { title: t ? "Terms of Service" : "Privacy Policy", body: `<section class="phead"><div class="wrap"><h1>${t ? "Terms of Service" : "Privacy Policy"}</h1></div></section><section class="sec"><div class="wrap narrow prose"><div class="alert info">Draft summary. These terms are pending legal review and will be replaced by the full document before launch.</div>${body}</div></section>` });
+  const b = esc(c.brand);
+  const contact = c.contact ? `<a href="mailto:${esc(c.contact)}">${esc(c.contact)}</a>` : "the contact address given by the operator of this site";
+  const law = c.governingLaw ? esc(c.governingLaw) : "the laws that apply where the operator of this site is established";
+  const terms = `<p class="muted">Last updated: ${LEGAL_UPDATED}</p>
+<h2>1. Who we are and what this is</h2><p>${b} is a service that lets you run a personal AI assistant and manage it from this website. These terms are between you and the operator of this site (“we”). By creating an account you accept them.</p>
+<h2>2. Eligibility and your account</h2><p>You must be at least 18 years old and able to enter a binding agreement. Give a real email address, keep your password secret, and tell us if you think someone else used your account. You are responsible for what happens under your account.</p>
+<h2>3. What the assistant does</h2><p>Your assistant acts on instructions from you and from people you allow. It can make mistakes. It asks for your approval before sensitive actions such as spending money or calling someone, but you remain responsible for approving them. Do not rely on it for medical, legal, financial or safety-critical decisions without checking.</p>
+<h2>4. Your content and connections</h2><p>You keep ownership of what you give the assistant. You give us only the permission needed to run the service for you. You choose which apps and channels to connect and can disconnect them at any time. You are responsible for having the right to connect them and to share any other person’s information with the assistant.</p>
+<h2>5. Third-party services</h2><p>The assistant uses an AI model provider (the default one chosen by the operator, or your own key if you add one), and the channels you enable (for example Telegram). Their terms and privacy policies apply to what you send through them. If you add your own API key, charges from that provider are yours.</p>
+<h2>6. Acceptable use</h2><p>Do not use the service to break the law, to harass, deceive or harm others, to send spam, to attack or probe other systems, to access private networks or other users’ data, or to produce content that exploits children. We may suspend an account that does.</p>
+<h2>7. Availability and changes</h2><p>The service is provided as it is and may be interrupted, changed or discontinued. We may update these terms; we will post the new version here with its date, and changes that matter to you will be announced in the dashboard or by email before they apply.</p>
+<h2>8. Ending the service</h2><p>You can delete your account at any time in Data and privacy; this also asks your assistants to erase what they store about you. We may close accounts that break these terms.</p>
+<h2>9. Warranty and liability</h2><p>To the extent the law allows, we give no warranties of any kind, including fitness for a particular purpose, and we are not liable for indirect or consequential losses, lost profits or data, or for actions the assistant takes on your approval. Nothing here limits liability that cannot be limited by law.</p>
+<h2>10. Law and contact</h2><p>These terms are governed by ${law}. Questions: ${contact}.</p>`;
+  const privacy = `<p class="muted">Last updated: ${LEGAL_UPDATED}</p>
+<h2>1. Who is responsible</h2><p>The operator of this site decides how your data is used and is the controller of the account data described below. Contact: ${contact}.</p>
+<h2>2. What we keep on this website</h2><p>Your email address, your name, a salted hash of your password (we cannot read your password), your sign-in sessions, one-time codes (hashed, short-lived), the settings you save, and the address and access token of each assistant. API keys, bot tokens and access tokens are encrypted before they are stored. We keep technical logs (for example error messages) that can include your IP address for security and rate limiting.</p>
+<h2>3. What your assistant keeps</h2><p>Each assistant stores its own data: your memory notes and journal, preferences, contacts you add, schedules, conversations, files it creates, and an audit log of what it did. For an assistant started from this website, that data is on the server that runs this site, in a folder used only by that assistant. For an assistant you run yourself, it is on your machine and we do not hold it. The website reads it only to show your dashboard, to export it for you and to erase it when you ask.</p>
+<h2>4. Who else receives data</h2><p>To answer you, your messages and the context the assistant needs are sent to the AI model provider (the default provider, or the one whose key you added). Messages you send through a channel such as Telegram pass through that service. If you connect apps (for example mail or calendar), the assistant reads and acts on them with the access you grant. We send verification emails through the mail provider the operator configured. We do not sell your data and we do not use it for advertising.</p>
+<h2>5. Why we use it</h2><p>To run your account and your assistant, to keep the service secure and prevent abuse, and to meet legal duties.</p>
+<h2>6. How long we keep it</h2><p>Account data stays until you delete the account. Sessions expire after 14 days and one-time codes after 10 minutes. Deleting your account removes your account record, saved model key and assistant connections, stops and deletes assistants started from this website, and asks the others to erase their data. Backups made by the operator, if any, are overwritten on their normal schedule.</p>
+<h2>7. Your rights</h2><p>You can download your data (including what your assistants store), correct your name, change your password and delete your account from the dashboard. Depending on where you live you may also have the right to object to or restrict processing or to complain to your data protection authority; write to ${contact}.</p>
+<h2>8. Security</h2><p>Passwords are hashed with scrypt, secrets are encrypted at rest, sessions use secure cookies, and requests that change data are protected against forgery. No system is perfectly secure; tell us at once if you suspect a problem.</p>
+<h2>9. Children</h2><p>The service is not for people under 18.</p>
+<h2>10. Changes</h2><p>We will post changes here with the date above.</p>`;
+  return layout(c, { title: t ? "Terms of Service" : "Privacy Policy", body: `<section class="phead"><div class="wrap"><h1>${t ? "Terms of Service" : "Privacy Policy"}</h1></div></section><section class="sec"><div class="wrap narrow prose">${t ? terms : privacy}</div></section>` });
 }

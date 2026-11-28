@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Send a signed, fake Inkbox webhook to a running Orion AI server.
+ * Send a signed, fake Inkbox webhook to a running Rafeeq AI server.
  *
  * Inkbox signs every webhook: HMAC-SHA256 over "<request id>.<timestamp>.<raw body>"
  * with the identity's signing key, sent as `X-Inkbox-Signature: sha256=<hex>`.
@@ -8,7 +8,7 @@
  * you can exercise POST /webhooks/inkbox without a phone or an Inkbox account.
  *
  * 1. Start the server with a signing key (any string works for a local test):
- *      INKBOX_SIGNING_KEY=whsec_local_test pnpm orion dev
+ *      INKBOX_SIGNING_KEY=whsec_local_test pnpm rafeeq dev
  *    Without an Inkbox API key the agent still runs; its replies are printed by
  *    the console outbox in the server's terminal.
  *
@@ -16,7 +16,7 @@
  *      INKBOX_SIGNING_KEY=whsec_local_test node examples/fake-inkbox-webhook.mjs --text "hi, who is this?"
  *    Expect HTTP 204. The agent answers as it would to a stranger.
  *
- * 3. Send a message from the owner's phone (the number given to `orion init`):
+ * 3. Send a message from the owner's phone (the number given to `rafeeq init`):
  *      INKBOX_SIGNING_KEY=whsec_local_test node examples/fake-inkbox-webhook.mjs --from +14155550100 --text "remember I like window seats"
  *
  * 4. Prove the check works. Flip one byte of the body after signing:
@@ -87,7 +87,7 @@ if (res.status === 204) console.log("Accepted. Watch the server's terminal for t
 if (res.status === 503) console.log("The server has no signing key. Start it with INKBOX_SIGNING_KEY set.");
 process.exit(res.status === (args.tamper ? 401 : 204) ? 0 : 1);
 
-/** Same construction as @orion-ai/inkbox computeInkboxSignature and the Inkbox SDK. */
+/** Same construction as @rafeeq-ai/inkbox computeInkboxSignature and the Inkbox SDK. */
 function sign(raw, reqId, ts, signingKey) {
   const secret = signingKey.startsWith("whsec_") ? signingKey.slice("whsec_".length) : signingKey;
   const mac = createHmac("sha256", secret).update(`${reqId}.${ts}.`).update(raw).digest("hex");

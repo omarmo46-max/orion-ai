@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { ToolContext, ToolResultLike } from "@orion-ai/core";
+import type { ToolContext, ToolResultLike } from "@rafeeq-ai/core";
 import { FILE_TOOL_CAPABILITIES, fileTools, resolveInsideWorkspace, shellEnvFor, workspacePathGuard } from "../src/file-tools.js";
 
 const ctx: ToolContext = {
@@ -24,8 +24,8 @@ describe("fileTools", () => {
   let dir: string;
   let outside: string;
   beforeEach(() => {
-    dir = realpathSync(mkdtempSync(join(tmpdir(), "orion-files-")));
-    outside = realpathSync(mkdtempSync(join(tmpdir(), "orion-outside-")));
+    dir = realpathSync(mkdtempSync(join(tmpdir(), "rafeeq-files-")));
+    outside = realpathSync(mkdtempSync(join(tmpdir(), "rafeeq-outside-")));
     writeFileSync(join(outside, "secret.json"), '{"signingKey":"whsec_do_not_leak"}');
   });
   afterEach(() => {
@@ -130,13 +130,13 @@ describe("fileTools", () => {
         MARITIME_INTERNAL_TOKEN: "mt_leak",
         OPENAI_API_KEY: "sk-leak",
         DB_PASSWORD: "pw_leak",
-        ORION_DATA_DIR: "/data",
+        RAFEEQ_DATA_DIR: "/data",
         HARMLESS_SETTING: "visible?",
         TZ: "America/New_York",
       };
       const tools = byName(dir, { env });
       const out = textOf(await tools.bash!.execute({ command: "env" }, ctx));
-      for (const leak of ["sk-ant-leak-me", "ibx_leak", "whsec_leak", "comp_leak", "mt_leak", "sk-leak", "pw_leak", "HARMLESS_SETTING", "ORION_DATA_DIR"]) {
+      for (const leak of ["sk-ant-leak-me", "ibx_leak", "whsec_leak", "comp_leak", "mt_leak", "sk-leak", "pw_leak", "HARMLESS_SETTING", "RAFEEQ_DATA_DIR"]) {
         expect(out, leak).not.toContain(leak);
       }
       expect(out).toContain("TZ=America/New_York");

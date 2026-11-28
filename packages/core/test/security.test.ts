@@ -366,9 +366,9 @@ describe("C6 vault", () => {
     expect(() => v.lookup("vault:Netflix.color")).toThrow("no field");
     expect(v.remove("netflix")).toBe(true);
     expect(v.remove("netflix")).toBe(false);
-    expect(keyFromEnv({ ORION_VAULT_KEY: "07".repeat(32) })?.length).toBe(32);
+    expect(keyFromEnv({ RAFEEQ_VAULT_KEY: "07".repeat(32) })?.length).toBe(32);
     expect(keyFromEnv({})).toBeUndefined();
-    expect(() => keyFromEnv({ ORION_VAULT_KEY: "short" })).toThrow("32 bytes");
+    expect(() => keyFromEnv({ RAFEEQ_VAULT_KEY: "short" })).toThrow("32 bytes");
   });
 });
 
@@ -386,7 +386,7 @@ describe("C7 TOTP and step-up", () => {
     const s = generateTotpSecret();
     expect(base32Encode(base32Decode(s))).toBe(s);
     expect(() => base32Decode("not valid!")).toThrow();
-    expect(otpauthUri({ secret: s, account: "owner", issuer: "Orion AI" })).toContain(`secret=${s}`);
+    expect(otpauthUri({ secret: s, account: "owner", issuer: "Rafeeq AI" })).toContain(`secret=${s}`);
   });
   it("verifies within one step of drift and not outside it", () => {
     const now = new Date(1_700_000_000_000);

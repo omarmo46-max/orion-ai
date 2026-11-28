@@ -4,7 +4,7 @@ import type {
   Contact,
   ContactStore,
   Grant,
-  OrionConfig,
+  RafeeqConfig,
   Outbox,
   OutboundMessage,
   Policy,
@@ -13,7 +13,7 @@ import type {
   RegisteredTool,
   Tier,
   ToolContext,
-} from "@orion-ai/core";
+} from "@rafeeq-ai/core";
 import type { A2aLike, ProvisionerLike } from "../src/tools.js";
 import { phoneKey, slugify } from "../src/lookup.js";
 
@@ -152,12 +152,12 @@ export function fakeProvisioner(): ProvisionerLike & { invitations: unknown[]; r
   };
 }
 
-export function config(overrides: Partial<OrionConfig> = {}): OrionConfig {
+export function config(overrides: Partial<RafeeqConfig> = {}): RafeeqConfig {
   return {
     version: 1,
     owner: { name: "Maria", phones: ["+16175550100"], emails: ["maria@example.com"], timezone: "America/New_York" },
-    agent: { name: "Maria's Orion", handle: "maria-orion" },
-    model: { primary: "anthropic/claude-fable-5-1" },
+    agent: { name: "Maria's Rafeeq", handle: "maria-rafeeq" },
+    model: { primary: "anthropic/claude-sonnet-5-5" },
     computer: { mode: "none" },
     apps: { enabled: false, toolkits: [] },
     features: { typingIndicators: true, tapbacks: true, journal: true },
@@ -172,7 +172,7 @@ export function contactPrincipal(c: Contact): Principal {
 }
 
 export function agentPrincipal(c: Contact): Principal {
-  return { kind: "agent", id: `agent:${c.agentHandle}`, tier: c.tier, displayName: `${c.name}'s Orion`, agentHandle: c.agentHandle, contactId: c.id, onBehalfOf: { displayName: c.name, contactId: c.id } };
+  return { kind: "agent", id: `agent:${c.agentHandle}`, tier: c.tier, displayName: `${c.name}'s Rafeeq`, agentHandle: c.agentHandle, contactId: c.id, onBehalfOf: { displayName: c.name, contactId: c.id } };
 }
 
 export const stranger: Principal = { kind: "stranger", id: "stranger:imessage:+15555550199", tier: "stranger", displayName: "+15555550199", phone: "+15555550199" };

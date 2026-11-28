@@ -10,7 +10,7 @@ No account is needed. Turn it on before starting or deploying the agent:
 
 ```bash
 export KEENABLE_SEARCH=1
-pnpm orion dev
+pnpm rafeeq dev
 ```
 
 Keyless use is limited per IP address. For higher limits, create a key in the
@@ -21,7 +21,7 @@ key alone also turns the tools on:
 export KEENABLE_API_KEY=keen_...
 ```
 
-`orion deploy` forwards both variables to Maritime, the key as an encrypted
+`rafeeq deploy` forwards both variables to Maritime, the key as an encrypted
 secret. The gateway also forwards its `KEENABLE_SEARCH` and `KEENABLE_API_KEY`
 to each agent it provisions.
 
@@ -33,7 +33,7 @@ When the tools are present, the research skill says `keenable_search` and
 `web_search` and `web_fetch` flow is unchanged.
 
 Keenable receives the search query or the page URL, and the header
-`X-Keenable-Title: Orion AI`. The key is sent only when it is set.
+`X-Keenable-Title: Rafeeq AI`. The key is sent only when it is set.
 
 Both tools carry the existing `web.read` capability. `keenable_fetch` refuses
 private, loopback and metadata targets, like `web_fetch`. Results are wrapped as

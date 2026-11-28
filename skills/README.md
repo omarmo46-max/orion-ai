@@ -88,7 +88,7 @@ skipped with a warning diagnostic.
 
 ## How the server loads skills
 
-At agent start `@orion-ai/server` (`packages/server/src/skills.ts`) loads
+At agent start `@rafeeq-ai/server` (`packages/server/src/skills.ts`) loads
 every `SKILL.md` with Pi's `loadSkillsFromDir`, logs any diagnostics, and adds
 two things:
 
@@ -108,7 +108,7 @@ rather than pointing at extra files beside it.
 
 `skillsDir` is `/app/skills` in the Maritime image (copied by
 `deploy/Dockerfile.agent`), `<repo>/skills` in local dev, or
-`$ORION_SKILLS_DIR`. Owner skills under `$ORION_DATA_DIR/skills` are not
+`$RAFEEQ_SKILLS_DIR`. Owner skills under `$RAFEEQ_DATA_DIR/skills` are not
 loaded yet.
 
 Scheduled jobs call skills by name in their prompt ("Run the daily-brief skill

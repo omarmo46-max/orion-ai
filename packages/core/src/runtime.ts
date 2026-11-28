@@ -9,6 +9,7 @@
  * stranger in the group never sees what the owner's turns put in context.
  */
 import { createHash } from "node:crypto";
+import { classifyModelError, scrubSecrets } from "./model-errors.js";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { Agent, type AgentMessage, type AgentTool, type BeforeToolCallResult, type StreamFn } from "@earendil-works/pi-agent-core";
@@ -39,7 +40,7 @@ import {
   type Capability,
   type Channel,
   type InboundMessage,
-  type OrionConfig,
+  type RafeeqConfig,
   type OutboundMessage,
   type Principal,
   type ScheduleEntry,
@@ -58,7 +59,7 @@ export interface RuntimeDeps {
   /** Told when the owner writes (habit learning, B2). Never receives message text. */
   onOwnerActivity?: (at: Date) => void;
   state: StateDir;
-  config: OrionConfig;
+  config: RafeeqConfig;
   policy: PolicyEngine;
   approvals: ApprovalStore;
   audit: AuditLog;
@@ -79,6 +80,8 @@ export interface RuntimeDeps {
   replyBudgetMs?: number;
   sessionsDir?: string;
   /** API key lookup handed to Pi; needed for "openai-compatible/..." models. Core never reads env. */
+  /** Server log line sink. The audit log keeps the full record; this makes errors visible in the process log. */
+  log?: (message: string) => void;
   getApiKey?: (provider: string) => Promise<string | undefined> | string | undefined;
   /** Render a structured data part (an OIP message) for the model. Core falls back to fenced JSON. */
   describeData?: (data: Record<string, unknown>) => string | undefined;
@@ -120,7 +123,7 @@ const APPROVAL_CHANNELS: ReadonlySet<Channel> = new Set(["imessage", "sms", "wha
 /** Phone text threads: where owner notices go when the owner last wrote from one. */
 const TEXT_THREADS: ReadonlySet<Channel> = new Set(["imessage", "sms", "whatsapp", "telegram"]);
 const CHANNELS: ReadonlySet<string> = new Set(["imessage", "sms", "whatsapp", "telegram", "email", "a2a", "chat", "scheduled", "system"]);
-const REPLY_TOOL = "reply_orion";
+const REPLY_TOOL = "reply_rafeeq";
 const PROCESSING_FILE = "processing-events.json";
 const CLAIM_ATTEMPTS_FILE = "owner-claim-attempts.json";
 const CARRIER_CHANNELS: ReadonlySet<Channel> = new Set(["imessage", "sms"]);
@@ -959,7 +962,11 @@ export class AgentRuntime {
   }
 
   private auditError(conversationKey: string, principal: Principal, error: unknown): void {
-    this.deps.audit.append({ kind: "error", conversationKey, principal: principal.id, detail: { message: errorMessage(error) } });
+    const message = scrubSecrets(errorMessage(error));
+    const info = classifyModelError(message);
+    this.deps.audit.append({ kind: "error", conversationKey, principal: principal.id, detail: { message, ...(info.kind !== "other" ? { cause: info.kind } : {}) } });
+    // The audit file is not where anyone looks first: the real cause also goes to the server log.
+    this.deps.log?.(`error [${info.kind}] ${message.split("\n")[0]?.slice(0, 300) ?? ""}${info.needsFix ? " (needs a setup change, retrying will not help)" : ""}`);
   }
 
   // -------------------------------------------------------------------------
@@ -1153,7 +1160,13 @@ export class AgentRuntime {
     if (value.ok) return value.reply;
     // The full detail is in the audit log (auditError); the owner gets a short human reason, never a JSON body.
     if (principal.kind === "owner") {
-      const reason = shortReason(errorMessage(value.error));
+      const raw = errorMessage(value.error);
+      const info = classifyModelError(raw);
+      // A cause we recognise is named plainly; the owner can act on it without opening a log.
+      if (info.kind !== "other" && info.kind !== "rate_limit") {
+        return info.needsFix ? `I cannot answer right now: ${info.ownerText}.` : `Hit a snag on my end: ${info.ownerText}. Give me a minute and try that again.`;
+      }
+      const reason = shortReason(raw);
       return `Hit a snag on my end${reason ? ` (${reason})` : ""}. Give me a minute and try that again.`;
     }
     return "Sorry, I hit a problem. Please try again later.";
@@ -1191,7 +1204,7 @@ export class AgentRuntime {
       capabilities: [...capabilities],
       toolGroups: [...groups],
       memoryDigest: this.memoryDigestFor(principal),
-      // Read fresh each time so `orion persona set` applies on the next message.
+      // Read fresh each time so `rafeeq persona set` applies on the next message.
       persona: readPersona(state),
       instructions: inGroup ? undefined : readAgentsInstructions(state),
       skillsPrompt: inGroup ? undefined : typeof skillsPrompt === "function" ? skillsPrompt(principal) : skillsPrompt,
@@ -1637,7 +1650,7 @@ export function hashArgs(args: unknown): string {
   return createHash("sha256").update(stableJson(args ?? {})).digest("hex").slice(0, 16);
 }
 
-function approvalText(approval: Approval, requester: Principal, config: OrionConfig): string {
+function approvalText(approval: Approval, requester: Principal, config: RafeeqConfig): string {
   const who = requester.kind === "owner" ? "" : ` (asked by ${requester.displayName})`;
   const amount = approval.amountUsd !== undefined ? ` ($${approval.amountUsd.toFixed(2)})` : "";
   // A plain question, no token and no protocol words: a bare yes or no settles it, anything else the model settles.

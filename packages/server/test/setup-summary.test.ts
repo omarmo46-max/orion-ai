@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { appsNotConfiguredTool, setupSummaryFor } from "../src/setup-summary.js";
-import type { ToolContext } from "@orion-ai/core";
+import type { ToolContext } from "@rafeeq-ai/core";
 
 describe("setup summary", () => {
   it("says plainly what is missing", () => {
@@ -12,8 +12,8 @@ describe("setup summary", () => {
     expect(text).toContain("Payments: not set up");
   });
   it("describes a fully wired agent", () => {
-    const text = setupSummaryFor({ inkbox: { handle: "maria-orion" }, computerKind: "desktopd", apps: { connected: ["gmail"], anyApp: true, toolkits: [] }, wallet: { connected: true } });
-    expect(text).toContain("@maria-orion");
+    const text = setupSummaryFor({ inkbox: { handle: "maria-rafeeq" }, computerKind: "desktopd", apps: { connected: ["gmail"], anyApp: true, toolkits: [] }, wallet: { connected: true } });
+    expect(text).toContain("@maria-rafeeq");
     expect(text).toContain("own Linux desktop");
     expect(text).toContain("any app by name");
     expect(text).toContain("Connected: gmail");

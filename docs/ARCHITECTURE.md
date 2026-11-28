@@ -1,7 +1,7 @@
-# Orion AI: architecture
+# Rafeeq AI: architecture
 
-Orion AI is an open-source personal agent you text. It has its
-own computer, does real tasks for you, and can coordinate with the Orions of
+Rafeeq AI is an open-source personal agent you text. It has its
+own computer, does real tasks for you, and can coordinate with the Rafeeqs of
 people you trust. You can read every line, run it yourself, pick
 the model, and see exactly what each person in your life is allowed to ask it.
 
@@ -30,7 +30,7 @@ the diagram and nothing else.
 ## The idea in one picture
 
 ```
-  you (iMessage / SMS / email)        a friend's Orion
+  you (iMessage / SMS / email)        a friend's Rafeeq
             │                                 │  A2A (JSON-RPC over Inkbox)
             ▼                                 ▼
    ┌────────────────── Inkbox ─────────────────────┐   phone number, email,
@@ -72,26 +72,26 @@ agent's brain stem.
 | Hosting | Maritime (`maritime-sdk`): one Firecracker microVM per user, sleeps when idle, wakes on message, `/data` persists, scheduled wakes | The "agent has its own computer" part without running servers |
 | Apps | Composio Tool Router (`@composio/core`): one session per user, exposed as an MCP URL | Gmail, Google Calendar, Contacts, Slack, Notion and 1000+ toolkits with per-user OAuth |
 | Payments | Stripe Link Agent Wallet (`@stripe/link-sdk`): OAuth with PKCE, spend requests, one-time cards | The owner approves each amount and merchant in Link; the agent never holds a card on file |
-| Models | Pi model catalog. Default `anthropic/claude-fable-5-1` | Any Pi provider works, including OpenAI-compatible proxies (`openai-compatible/<id>` with `OPENAI_BASE_URL`) |
+| Models | Pi model catalog. Default `anthropic/claude-sonnet-5-5` | Any Pi provider works, including OpenAI-compatible proxies (`openai-compatible/<id>` with `OPENAI_BASE_URL`) |
 
 ## Repository layout
 
 ```
-orion-ai/
+rafeeq-ai/
   README.md                     start here
   CONTRIBUTING.md
   docs/                         this file, PERMISSIONS.md, PROTOCOL.md, BUILD-BRIEF.md, research/
   packages/
-    core/      @orion-ai/core      agent runtime: Pi loop, prompt builder, policy engine, approvals, memory, scheduler, audit, types
-    inkbox/    @orion-ai/inkbox    Inkbox adapter: provision identity, send iMessage/SMS/email, parse+verify webhooks, A2A REST and JSON-RPC
-    computer/  @orion-ai/computer  desktop tools: in-VM desktopd (REST) or hosted Computers MCP (HTTP)
-    apps/      @orion-ai/apps      Composio Tool Router: per-user session, MCP tools, connect links
-    network/   @orion-ai/network   trusted network: contacts, tiers, grants, invitations, OIP envelope, A2A tools
-    payments/  @orion-ai/payments  Stripe Link agent wallet: OAuth, spend requests, one-time cards, payment_* tools
-    ample/     @orion-ai/ample     web app deploys through the Ample CLI: ample_deploy, ample_logs, ample_apps, ample_app_delete
-    server/    @orion-ai/server    the agent process: /health, /chat, /schedules, webhook intake, Link callback, smoke test
-    gateway/   @orion-ai/gateway   multi-user relay + signup: Inkbox webhooks → Maritime agent; connect page with QR
-    cli/       @orion-ai/cli       `orion` command: init, connect, dev, chat, status, deploy, invite, trust, schedules, payments
+    core/      @rafeeq-ai/core      agent runtime: Pi loop, prompt builder, policy engine, approvals, memory, scheduler, audit, types
+    inkbox/    @rafeeq-ai/inkbox    Inkbox adapter: provision identity, send iMessage/SMS/email, parse+verify webhooks, A2A REST and JSON-RPC
+    computer/  @rafeeq-ai/computer  desktop tools: in-VM desktopd (REST) or hosted Computers MCP (HTTP)
+    apps/      @rafeeq-ai/apps      Composio Tool Router: per-user session, MCP tools, connect links
+    network/   @rafeeq-ai/network   trusted network: contacts, tiers, grants, invitations, OIP envelope, A2A tools
+    payments/  @rafeeq-ai/payments  Stripe Link agent wallet: OAuth, spend requests, one-time cards, payment_* tools
+    ample/     @rafeeq-ai/ample     web app deploys through the Ample CLI: ample_deploy, ample_logs, ample_apps, ample_app_delete
+    server/    @rafeeq-ai/server    the agent process: /health, /chat, /schedules, webhook intake, Link callback, smoke test
+    gateway/   @rafeeq-ai/gateway   multi-user relay + signup: Inkbox webhooks → Maritime agent; connect page with QR
+    cli/       @rafeeq-ai/cli       `rafeeq` command: init, connect, dev, chat, status, deploy, invite, trust, schedules, payments
   skills/      SKILL.md playbooks the agent loads (onboarding, scheduling, dining, travel, rides, email-triage, research, purchases, files, daily-brief, trusted-network, maritime-computer, web-apps)
   examples/    local-chat.mjs, fake-inkbox-webhook.mjs, dinner-a2a.mjs (see examples/README.md)
   deploy/      Dockerfile.agent, Dockerfile.gateway, docker-compose.yml, entrypoint.sh, .env.example
@@ -125,7 +125,7 @@ One agent process serves one person (the **owner**). Inside it:
 - **Prompt.** `persona + owner profile + principal card + capabilities + memory digest + skills index + channel etiquette`.
   Non-owner content is wrapped as untrusted data.
 - **Long work.** `/chat` must answer in under 30 seconds (Maritime budget). The server waits up to
-  `ORION_REPLY_BUDGET_MS` (default 20 s), then acknowledges, keeps the Pi run going, and delivers
+  `RAFEEQ_REPLY_BUDGET_MS` (default 20 s), then acknowledges, keeps the Pi run going, and delivers
   the result through the channel (Inkbox send) when done. The owner can steer mid-task; new messages
   in the same conversation become `steer()` on the running agent.
 - **Proactive.** `schedules.json` holds cron or one-shot jobs with a prompt. The server exposes
@@ -147,25 +147,25 @@ Inbound iMessage from the owner, through the gateway:
 2. The gateway verifies HMAC-SHA256 over `{request_id}.{timestamp}.{raw_body}` with that
    identity's signing key, maps identity → user → Maritime agent id, and calls
    `POST https://api.maritime.sh/api/agents/{id}/chat` with
-   `{ message: "@@orion-event@@" + JSON(event), conversation_id: <inkbox conversation_id> }`.
+   `{ message: "@@rafeeq-event@@" + JSON(event), conversation_id: <inkbox conversation_id> }`.
    Maritime wakes the microVM (about 1 s) and delivers to the agent's `POST /chat`.
 3. The server unwraps the envelope, resolves the principal (owner), sends a typing
    indicator, and prompts the owner conversation.
 4. The agent works (tools, computer, apps). It replies through the Inkbox outbox on the same
    conversation. The `/chat` HTTP response is empty; the reply travels over iMessage.
 
-Self-hosted without the gateway: `orion dev --tunnel` (or `ORION_TUNNEL=1` on the server)
+Self-hosted without the gateway: `rafeeq dev --tunnel` (or `RAFEEQ_TUNNEL=1` on the server)
 opens an Inkbox tunnel to a second, loopback-only listener that serves `GET /health` and
 `POST /webhooks/inkbox` and nothing else, and subscribes the webhooks to it when
 `INKBOX_ADMIN_API_KEY` is present. Same handler, no relay. `/chat` is never reachable through the tunnel.
 
-Plain `/chat` without the envelope (dashboard, CLI, `orion chat`) is treated as the owner
+Plain `/chat` without the envelope (dashboard, CLI, `rafeeq chat`) is treated as the owner
 speaking on `chat:<conversation_id>` and the reply goes back in the HTTP response. Replies the
 agent finishes after an earlier acknowledgement come back as `pending` on the next call.
 
 ## State on disk
 
-`$ORION_DATA_DIR` (Maritime: `/data`; local: `./.orion`):
+`$RAFEEQ_DATA_DIR` (Maritime: `/data`; local: `./.rafeeq`):
 
 ```
 config.json              owner identity (phones, emails, name, timezone), model, computer mode, apps
@@ -196,7 +196,7 @@ policy engine checks. Groups:
 
 | Group | Tools | Source | Present when |
 |---|---|---|---|
-| messaging | `send_message` (reply on the current channel or to a contact: iMessage, SMS, email), `send_typing`, `react`, `send_file` (a workspace file as an attachment: iMessage and SMS up to 10 MB through the Inkbox media upload, email up to 25 MB; in the dashboard chat it returns a `maritime-file` block the dashboard renders as an attachment) | `@orion-ai/inkbox` | `INKBOX_API_KEY` and a handle are set; `send_file` is always present, chat-only without Inkbox |
+| messaging | `send_message` (reply on the current channel or to a contact: iMessage, SMS, email), `send_typing`, `react`, `send_file` (a workspace file as an attachment: iMessage and SMS up to 10 MB through the Inkbox media upload, email up to 25 MB; in the dashboard chat it returns a `maritime-file` block the dashboard renders as an attachment) | `@rafeeq-ai/inkbox` | `INKBOX_API_KEY` and a handle are set; `send_file` is always present, chat-only without Inkbox |
 | owner | `ask_owner` (approval or question, with token), `notify_owner`, `audit_read` | `core` | always |
 | memory | `memory_read`, `memory_write`, `journal_append` | `core` | always |
 | schedule | `schedule_create`, `schedule_list`, `schedule_delete` | `core` | always |
@@ -204,13 +204,13 @@ policy engine checks. Groups:
 | files | `read`, `write`, `edit`, `bash`, `ls`, `grep`, scoped to `workspace/` | `pi-coding-agent` factories wrapped by `server` | always, owner only |
 | files | `create_pdf` (markdown to a real PDF under `workspace/`: headings, lists, tables, code, links, page numbers, `![caption](path)` images from the workspace) | `core` | always, owner only |
 | files | `image_generate` (a PNG from a prompt, saved under `workspace/`, through an OpenAI-compatible `/images/generations` endpoint) | `core` | always, owner only; needs `IMAGE_API_KEY` or `OPENAI_API_KEY` to do anything |
-| contacts and trust | `contacts_search`, `contacts_upsert`, `trust_set_tier`, `trust_grant`, `trust_revoke`, `trust_list` | `@orion-ai/network` | always |
-| network | `ask_orion` (one contact, or several for a group plan), `reply_orion`, `invite_to_network` | `@orion-ai/network` | always; A2A sends need Inkbox, invitations need `INKBOX_ADMIN_API_KEY` |
-| computer (in the VM) | `computer`, `computer_batch`, `request_takeover`, `takeover_status`, `computer_read_file`, `computer_write_file` | `@orion-ai/computer` over desktopd REST | `ORION_COMPUTER` is `auto` or `desktopd` and desktopd answers |
-| computer (hosted) | the server's own names: `get_computer`, `computer`, `computer_batch`, `run_shell`, `read_file`, `write_file`, `request_takeover`, `takeover_status`, `close_computer` | `@orion-ai/computer` over MCP | `MARITIME_API_KEY` and no in-VM desktop |
-| apps | one `app_<slug>` tool per Composio tool (for example `app_googlecalendar_events_list`) | `@orion-ai/apps` over MCP | `COMPOSIO_API_KEY` is set |
-| files | `ample_deploy` (a workspace folder to a public URL), `ample_logs`, `ample_apps`, `ample_app_delete` | `@orion-ai/ample`, driving the `ample` CLI | `AMPLE_SIGNUP=1`, or `AMPLE_CLIENT_ID` and `AMPLE_CLIENT_SECRET` (or `AMPLE_TOKEN`) are set; owner only |
-| payments | `payment_connect`, `payment_request`, `payment_status`, `payment_list` | `@orion-ai/payments` | `LINK_CLIENT_ID`, `LINK_CLIENT_SECRET` and `STRIPE_PUBLISHABLE_KEY` are set |
+| contacts and trust | `contacts_search`, `contacts_upsert`, `trust_set_tier`, `trust_grant`, `trust_revoke`, `trust_list` | `@rafeeq-ai/network` | always |
+| network | `ask_rafeeq` (one contact, or several for a group plan), `reply_rafeeq`, `invite_to_network` | `@rafeeq-ai/network` | always; A2A sends need Inkbox, invitations need `INKBOX_ADMIN_API_KEY` |
+| computer (in the VM) | `computer`, `computer_batch`, `request_takeover`, `takeover_status`, `computer_read_file`, `computer_write_file` | `@rafeeq-ai/computer` over desktopd REST | `RAFEEQ_COMPUTER` is `auto` or `desktopd` and desktopd answers |
+| computer (hosted) | the server's own names: `get_computer`, `computer`, `computer_batch`, `run_shell`, `read_file`, `write_file`, `request_takeover`, `takeover_status`, `close_computer` | `@rafeeq-ai/computer` over MCP | `MARITIME_API_KEY` and no in-VM desktop |
+| apps | one `app_<slug>` tool per Composio tool (for example `app_googlecalendar_events_list`) | `@rafeeq-ai/apps` over MCP | `COMPOSIO_API_KEY` is set |
+| files | `ample_deploy` (a workspace folder to a public URL), `ample_logs`, `ample_apps`, `ample_app_delete` | `@rafeeq-ai/ample`, driving the `ample` CLI | `AMPLE_SIGNUP=1`, or `AMPLE_CLIENT_ID` and `AMPLE_CLIENT_SECRET` (or `AMPLE_TOKEN`) are set; owner only |
+| payments | `payment_connect`, `payment_request`, `payment_status`, `payment_list` | `@rafeeq-ai/payments` | `LINK_CLIENT_ID`, `LINK_CLIENT_SECRET` and `STRIPE_PUBLISHABLE_KEY` are set |
 
 MCP results are converted with `pi-mcp`'s `toLlmContent()`. Composio tool names get the `app_` prefix
 and are clipped to 64 characters. Computer tool names are the backend's own, so prompts written for
@@ -224,14 +224,14 @@ Anything not granted is denied. Purchases and calendar writes by non-owners defa
 "ask the owner", which sends the owner a one-line approval text.
 
 The guard is enforced twice. When the policy denies a request from anyone but the owner, the
-requester gets a polite refusal and the owner gets a text: "Sam's agent (@sam-orion) asked to
+requester gets a polite refusal and the owner gets a text: "Sam's agent (@sam-rafeeq) asked to
 read your calendar; I declined." One notice per conversation per hour (`owner-notices.json`), and
 the notice is itself audited. For "ask" outcomes the approval text is the notice. Full table, grant
 grammar and approval rules: [PERMISSIONS.md](PERMISSIONS.md).
 
 ## Agent to agent
 
-Two Orions talk through Inkbox A2A (A2A 1.0, JSON-RPC at `https://inkbox.ai/a2a/{handle}`).
+Two Rafeeqs talk through Inkbox A2A (A2A 1.0, JSON-RPC at `https://inkbox.ai/a2a/{handle}`).
 Our agent is both a **worker** (Inkbox hosts the inbox; `a2a.task.created` webhooks wake us; we
 answer with `POST /api/v1/identities/{handle}/a2a/tasks/{id}/reply`) and a **caller**
 (`InkboxA2A.send(peer, text, data, { contextId })` posts `SendMessage`; the peer's progress arrives
@@ -240,9 +240,9 @@ part with a typed intent (`propose_times`, `request_freebusy`, `accept`, `declin
 `inform`, `share`, `book_request`). Admission is double-gated: Inkbox contact rules (who may call at
 all) and our tiers (what they may ask).
 
-Group plans fan out: `ask_orion` with `contacts: [...]` sends the same intent to every person.
-Each Orion gets its own task and answers in its own `a2a:<context_id>` conversation; people without
-an Orion get the same request as a text or email (owner only). The model combines the answers for
+Group plans fan out: `ask_rafeeq` with `contacts: [...]` sends the same intent to every person.
+Each Rafeeq gets its own task and answers in its own `a2a:<context_id>` conversation; people without
+an Rafeeq get the same request as a text or email (owner only). The model combines the answers for
 the owner. Spec: [PROTOCOL.md](PROTOCOL.md). A runnable two-agent dinner with a stubbed transport is
 in [examples/dinner-a2a.mjs](../examples/dinner-a2a.mjs).
 
@@ -266,11 +266,11 @@ amount. Card data never lands in `payments.json`, the audit log, the journal or 
    `framework: "custom"`, `desktop: true`, `externalId: <userId>`, env `INKBOX_*`,
    `ANTHROPIC_API_KEY`, `COMPOSIO_API_KEY`, `LINK_*`. Users text `connect @handle` to the Inkbox
    router number (or scan the QR) and are talking to their agent. Guide: [packages/gateway/README.md](../packages/gateway/README.md).
-2. **Maritime, one user.** `orion deploy --image ...` does the same for you alone; no gateway.
+2. **Maritime, one user.** `rafeeq deploy --image ...` does the same for you alone; no gateway.
    Inkbox webhooks reach the agent through a gateway you run yourself, or, once Maritime
    supports Inkbox's signature scheme natively, through a Maritime signed-webhook address.
    Guide: [packages/cli/README.md](../packages/cli/README.md).
-3. **Self-hosted.** `orion dev --tunnel` runs the server on your machine, opens the Inkbox
+3. **Self-hosted.** `rafeeq dev --tunnel` runs the server on your machine, opens the Inkbox
    tunnel for webhooks, and uses the hosted Computers MCP (or no computer).
 
 The BYO contract the image must satisfy: bind `0.0.0.0:$PORT`, `GET /health` → 200,
@@ -283,7 +283,7 @@ Only `server`, `gateway` and `cli` read `process.env`. `config.json` wins over e
 boot; env seeds it. The annotated list is [deploy/.env.example](../deploy/.env.example).
 
 What the model is told is five files, not env: `PERSONA.md` (voice), `AGENTS.md` (standing
-instructions), `skills/`, `memory/MEMORY.md` and `policy.json`. `orion prompt --layers`
+instructions), `skills/`, `memory/MEMORY.md` and `policy.json`. `rafeeq prompt --layers`
 shows each section of the system prompt with the file that decides it; [CUSTOMIZE.md](CUSTOMIZE.md)
 says how to change each one.
 
@@ -291,24 +291,24 @@ Server:
 
 | Variable | Meaning |
 |---|---|
-| `ORION_DATA_DIR` | state directory (default `/data` if it exists, else `./.orion`) |
-| `ORION_MODEL` | `provider/model`, default `anthropic/claude-fable-5-1`; `openai-compatible/<id>` uses `OPENAI_BASE_URL` |
+| `RAFEEQ_DATA_DIR` | state directory (default `/data` if it exists, else `./.rafeeq`) |
+| `RAFEEQ_MODEL` | `provider/model`, default `anthropic/claude-sonnet-5-5`; `openai-compatible/<id>` uses `OPENAI_BASE_URL` |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, ... | model access, looked up per Pi provider |
-| `ORION_OWNER_NAME`, `ORION_OWNER_PHONE`, `ORION_OWNER_EMAIL`, `ORION_OWNER_TIMEZONE`, `ORION_AGENT_NAME` | who the owner is and what the agent is called; seeded into `config.json` on first boot |
-| `ORION_CLAIM_OWNER_ON_FIRST_CONTACT`, `ORION_OWNER_CLAIM_CODE`, `ORION_OWNER_CLAIM_EXPIRES_AT` | `1` with no owner phone: the first person who texts the agent 1:1 on iMessage or SMS a message containing the one-time claim code becomes the owner, once (`config.owner.claimOnFirstContact`, `claimCode`, `claimExpiresAt`). No code (or one under 8 letters/digits, or past the optional ISO expiry) means nobody can claim, and boot logs a warning. The front door shows the code only to the person who signed up. Case, spaces and dashes are ignored; a wrong code leaves the sender a stranger, with 10 tries per number. A claim clears the code and the flag from `config.json`, and the code is stripped from the message before the model sees it. Group threads, unresolved scopes, duplicates, email and A2A never claim |
-| `ORION_PERSONA` | seeds `<data>/PERSONA.md` on first boot only; after that the file is the owner's (`orion persona`) |
-| `ORION_INSTRUCTIONS` | seeds `<data>/AGENTS.md`; a changed value replaces the file on the next boot unless the owner edited it (`AGENTS.md.seed` remembers the last seed) |
+| `RAFEEQ_OWNER_NAME`, `RAFEEQ_OWNER_PHONE`, `RAFEEQ_OWNER_EMAIL`, `RAFEEQ_OWNER_TIMEZONE`, `RAFEEQ_AGENT_NAME` | who the owner is and what the agent is called; seeded into `config.json` on first boot |
+| `RAFEEQ_CLAIM_OWNER_ON_FIRST_CONTACT`, `RAFEEQ_OWNER_CLAIM_CODE`, `RAFEEQ_OWNER_CLAIM_EXPIRES_AT` | `1` with no owner phone: the first person who texts the agent 1:1 on iMessage or SMS a message containing the one-time claim code becomes the owner, once (`config.owner.claimOnFirstContact`, `claimCode`, `claimExpiresAt`). No code (or one under 8 letters/digits, or past the optional ISO expiry) means nobody can claim, and boot logs a warning. The front door shows the code only to the person who signed up. Case, spaces and dashes are ignored; a wrong code leaves the sender a stranger, with 10 tries per number. A claim clears the code and the flag from `config.json`, and the code is stripped from the message before the model sees it. Group threads, unresolved scopes, duplicates, email and A2A never claim |
+| `RAFEEQ_PERSONA` | seeds `<data>/PERSONA.md` on first boot only; after that the file is the owner's (`rafeeq persona`) |
+| `RAFEEQ_INSTRUCTIONS` | seeds `<data>/AGENTS.md`; a changed value replaces the file on the next boot unless the owner edited it (`AGENTS.md.seed` remembers the last seed) |
 | `INKBOX_API_KEY`, `INKBOX_AGENT_HANDLE`, `INKBOX_IDENTITY_ID` | identity-scoped Inkbox credentials; turn on the Inkbox outbox, messaging tools and A2A |
 | `INKBOX_SIGNING_KEY` | webhook signing key (also read from `secrets/webhook.json`) |
 | `INKBOX_ADMIN_API_KEY` | org-wide key: invitations, contact rules, webhook subscription with the tunnel |
-| `ORION_TUNNEL` | `1` opens an Inkbox tunnel to the webhook-only listener |
-| `ORION_CHAT_TOKEN` | bearer token for `/chat`, `/status`, `/schedules` |
-| `ORION_BIND` | bind address; default `127.0.0.1`, or `0.0.0.0` when `PORT` or a `MARITIME_*` variable is set |
-| `ORION_PUBLIC_URL` | this agent's public URL, used to build the Link callback |
-| `ORION_ACK_SLOW_REPLIES` | `1` texts the owner one "on it" in their 1:1 iMessage/SMS thread when a turn is still running after `ORION_REPLY_BUDGET_MS` (`config.features.ackSlowReplies`); never for a queued text, a group or a non-owner |
-| `ORION_REPLY_BUDGET_MS` | how long `/chat` waits before acknowledging, and the delay before the optional slow-reply text (default 20000) |
-| `ORION_SKILLS_DIR` | SKILL.md folder (default `<repo>/skills`); the owner's `<data>/skills` is read after it, every 30 s. Built-ins win a name clash, and an owner skill is private to the owner unless its frontmatter says `visibility: public` |
-| `ORION_COMPUTER` | `auto` (desktopd if present, else hosted if `MARITIME_API_KEY`, else none), `desktopd`, `maritime`, `none` |
+| `RAFEEQ_TUNNEL` | `1` opens an Inkbox tunnel to the webhook-only listener |
+| `RAFEEQ_CHAT_TOKEN` | bearer token for `/chat`, `/status`, `/schedules` |
+| `RAFEEQ_BIND` | bind address; default `127.0.0.1`, or `0.0.0.0` when `PORT` or a `MARITIME_*` variable is set |
+| `RAFEEQ_PUBLIC_URL` | this agent's public URL, used to build the Link callback |
+| `RAFEEQ_ACK_SLOW_REPLIES` | `1` texts the owner one "on it" in their 1:1 iMessage/SMS thread when a turn is still running after `RAFEEQ_REPLY_BUDGET_MS` (`config.features.ackSlowReplies`); never for a queued text, a group or a non-owner |
+| `RAFEEQ_REPLY_BUDGET_MS` | how long `/chat` waits before acknowledging, and the delay before the optional slow-reply text (default 20000) |
+| `RAFEEQ_SKILLS_DIR` | SKILL.md folder (default `<repo>/skills`); the owner's `<data>/skills` is read after it, every 30 s. Built-ins win a name clash, and an owner skill is private to the owner unless its frontmatter says `visibility: public` |
+| `RAFEEQ_COMPUTER` | `auto` (desktopd if present, else hosted if `MARITIME_API_KEY`, else none), `desktopd`, `maritime`, `none` |
 | `MARITIME_API_KEY`, `MARITIME_COMPUTERS_MCP_URL` | hosted computer fallback |
 | `MARITIME_DESKTOP`, `MARITIME_AGENT_ID`, `MARITIME_BACKEND_URL`, `MARITIME_INTERNAL_TOKEN`, `PORT` | injected by Maritime inside a hosted agent |
 | `COMPOSIO_API_KEY`, `COMPOSIO_TOOLKITS` | apps; the key alone turns them on |
@@ -317,8 +317,8 @@ Server:
 | `IMAGE_API_KEY`, `IMAGE_BASE_URL`, `IMAGE_MODEL` | `image_generate`; defaults to `OPENAI_API_KEY` / `OPENAI_BASE_URL` and `gpt-image-1` |
 
 Gateway: `GATEWAY_PUBLIC_URL`, `GATEWAY_DATA_DIR`, `GATEWAY_SIGNUP_SECRET`, `GATEWAY_ALLOW_OPEN_SIGNUP`,
-`GATEWAY_TRUST_PROXY`, `ORION_AGENT_IMAGE`, `ORION_IDLE_TTL_SECONDS`, `ORION_USE_MARITIME_LLM`,
-`ORION_MARITIME_MODEL`, `MARITIME_API_URL`, `INKBOX_BASE_URL`, plus the Maritime, Inkbox, Composio
+`GATEWAY_TRUST_PROXY`, `RAFEEQ_AGENT_IMAGE`, `RAFEEQ_IDLE_TTL_SECONDS`, `RAFEEQ_USE_MARITIME_LLM`,
+`RAFEEQ_MARITIME_MODEL`, `MARITIME_API_URL`, `INKBOX_BASE_URL`, plus the Maritime, Inkbox, Composio
 and Link keys it copies into each agent. See [packages/gateway/README.md](../packages/gateway/README.md).
 
 ## Safety rules
@@ -355,7 +355,7 @@ Nothing above touches the network or needs a key. Live Inkbox and Maritime are n
 ## Decisions and alternatives
 
 - **Pi, not OpenClaw.** OpenClaw is a product with its own gateway, channels and skills store.
-  Orion AI is a narrower product: text-first, one agent per person, a trust network. Pi is the
+  Rafeeq AI is a narrower product: text-first, one agent per person, a trust network. Pi is the
   framework OpenClaw was first built on, and it is still published as a standalone library, so
   we get the same loop without the rest. That OpenClaw has since moved its loop in-house does
   not change what we need from Pi.

@@ -1,7 +1,7 @@
 {
-  "name": "@orion-ai/inkbox",
+  "name": "@rafeeq-ai/inkbox",
   "version": "0.1.0",
-  "description": "Inkbox adapter for Orion AI: identity provisioning, iMessage/SMS/email sending, webhook verification, A2A REST",
+  "description": "Inkbox adapter for Rafeeq AI: identity provisioning, iMessage/SMS/email sending, webhook verification, A2A REST",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -15,6 +15,6 @@
     "test": "vitest run --passWithNoTests",
     "lint": "tsc -p tsconfig.json --noEmit"
   },
-  "dependencies": { "@orion-ai/core": "workspace:*", "@inkbox/sdk": "^0.7.13", "typebox": "1.3.27" },
+  "dependencies": { "@rafeeq-ai/core": "workspace:*", "@inkbox/sdk": "^0.7.13", "typebox": "1.3.27" },
   "devDependencies": { "@types/node": "^22.15.0", "typescript": "^5.8.3", "vitest": "^3.2.4" }
 }

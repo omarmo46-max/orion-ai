@@ -3,7 +3,7 @@
  * guessing. Built fresh for every prompt from what boot actually wired.
  */
 import { Type, type Static } from "@earendil-works/pi-ai";
-import { defineTool, type RegisteredTool, type ToolContext, type ToolResultLike } from "@orion-ai/core";
+import { defineTool, type RegisteredTool, type ToolContext, type ToolResultLike } from "@rafeeq-ai/core";
 
 export interface SetupInput {
   inkbox?: { handle: string };
@@ -21,10 +21,12 @@ export function setupSummaryFor(input: SetupInput): string {
   }
   if (input.computerKind === "desktopd") {
     lines.push("- Computer: yes, this agent's own Linux desktop (Chromium, LibreOffice). Logins, 2FA and payments on it go to the owner through request_takeover, which gives you a link to send.");
+  } else if (input.computerKind === "local") {
+    lines.push("- Computer: a web browser of your own on this machine (no Maritime). It keeps logins between tasks, but the owner cannot watch it or take it over: for logins, 2FA codes and payments, tell the owner what they must do themselves.");
   } else if (input.computerKind === "maritime") {
     lines.push("- Computer: yes, a hosted desktop through Maritime Computers. request_takeover gives you a link to send when a human must step in.");
   } else {
-    lines.push("- Computer: none. You cannot browse websites that need a login, book on the web, or hand over a screen. Research still works through web_search and web_fetch. To enable: run this agent on Maritime with a desktop, or set MARITIME_API_KEY.");
+    lines.push("- Computer: none. You cannot browse websites that need a login, book on the web, or hand over a screen. Research still works through web_search and web_fetch. To enable: install Chromium or Chrome (or set RAFEEQ_BROWSER_PATH) and set RAFEEQ_COMPUTER=local, or run this agent on Maritime with a desktop.");
   }
   if (input.apps) {
     const on = input.apps.connected.length > 0 ? input.apps.connected.join(", ") : "none yet";

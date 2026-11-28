@@ -3,15 +3,15 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
-// Resolve workspace siblings from source so `pnpm --filter @orion-ai/cli test`
+// Resolve workspace siblings from source so `pnpm --filter @rafeeq-ai/cli test`
 // always runs against the current code and needs no prior build.
 const here = path.dirname(fileURLToPath(import.meta.url));
 const alias: Record<string, string> = {};
 for (const pkg of ["core", "inkbox", "server"]) {
   const dist = path.join(here, "..", pkg, "dist", "index.js");
   const src = path.join(here, "..", pkg, "src", "index.ts");
-  if (existsSync(src)) alias[`@orion-ai/${pkg}`] = src;
-  else if (!existsSync(dist)) throw new Error(`@orion-ai/${pkg} has neither src nor dist`);
+  if (existsSync(src)) alias[`@rafeeq-ai/${pkg}`] = src;
+  else if (!existsSync(dist)) throw new Error(`@rafeeq-ai/${pkg} has neither src nor dist`);
 }
 
 export default defineConfig({

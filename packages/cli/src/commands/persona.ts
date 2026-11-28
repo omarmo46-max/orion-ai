@@ -1,5 +1,5 @@
 /**
- * `orion persona ...`: read and change <dataDir>/PERSONA.md, the identity section of
+ * `rafeeq persona ...`: read and change <dataDir>/PERSONA.md, the identity section of
  * the agent's system prompt. The server reads the file on every message, so a change
  * made here applies to the next reply without a restart.
  */
@@ -13,7 +13,7 @@ import {
   readPersona,
   resetPersona,
   writePersona,
-} from "@orion-ai/core";
+} from "@rafeeq-ai/core";
 import { parse, type OptionSpec } from "../args.js";
 import type { CliContext } from "../context.js";
 import { CliError, UsageError } from "../io.js";
@@ -39,7 +39,7 @@ export async function runPersona(ctx: CliContext, argv: string[]): Promise<numbe
     case undefined:
     case "show": {
       const custom = readPersona(state);
-      ctx.print(c.dim(custom ? `# ${file}` : `# built-in default; ${file} does not exist yet (orion persona edit writes it)`));
+      ctx.print(c.dim(custom ? `# ${file}` : `# built-in default; ${file} does not exist yet (rafeeq persona edit writes it)`));
       ctx.print(personaText(state));
       return 0;
     }
@@ -49,7 +49,7 @@ export async function runPersona(ctx: CliContext, argv: string[]): Promise<numbe
     }
     case "set": {
       const text = rest.join(" ").trim();
-      if (!text) throw new UsageError('usage: orion persona set "<text>"', "persona");
+      if (!text) throw new UsageError('usage: rafeeq persona set "<text>"', "persona");
       writePersona(state, text);
       ctx.print(`${c.green("Wrote")} ${file}`);
       ctx.print(c.dim("The agent uses it on its next message."));

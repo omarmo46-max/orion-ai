@@ -3,11 +3,11 @@ import { OPENAI_COMPATIBLE_PROVIDER, modelSpecOf, resolveModel } from "../src/mo
 
 describe("resolveModel", () => {
   it("resolves catalog models by provider/id", () => {
-    const m = resolveModel("anthropic/claude-fable-5-1");
+    const m = resolveModel("anthropic/claude-sonnet-5-5");
     expect(m.provider).toBe("anthropic");
-    expect(m.id).toBe("claude-fable-5-1");
+    expect(m.id).toBe("claude-sonnet-5-5");
     expect(m.api).toBe("anthropic-messages");
-    expect(modelSpecOf(m)).toBe("anthropic/claude-fable-5-1");
+    expect(modelSpecOf(m)).toBe("anthropic/claude-sonnet-5-5");
   });
 
   it("keeps slashes inside model ids", () => {
@@ -30,9 +30,9 @@ describe("resolveModel", () => {
   });
 
   it("explains bad specs with examples", () => {
-    expect(() => resolveModel("claude-fable-5-1")).toThrow(/provider\/model-id/);
+    expect(() => resolveModel("claude-sonnet-5-5")).toThrow(/provider\/model-id/);
     expect(() => resolveModel("nope/model")).toThrow(/unknown provider "nope"/);
     expect(() => resolveModel("anthropic/claude-99")).toThrow(/has no model "claude-99"/);
-    expect(() => resolveModel("anthropic/claude-99")).toThrow(/anthropic\/claude-fable-5-1/);
+    expect(() => resolveModel("anthropic/claude-99")).toThrow(/anthropic\/claude-sonnet-5-5/);
   });
 });

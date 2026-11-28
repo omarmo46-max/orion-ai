@@ -66,3 +66,41 @@ describe("owner API (read-only state for the dashboard)", () => {
     expect((await api().handle("nope", new URLSearchParams())).status).toBe(404);
   });
 });
+
+describe("owner API export and erase", () => {
+  function withState() {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "state-"));
+    fs.mkdirSync(path.join(root, "memory", "journal"), { recursive: true });
+    fs.mkdirSync(path.join(root, "secrets"), { recursive: true });
+    fs.writeFileSync(path.join(root, "memory", "journal", "2026-11-01.md"), "went to the clinic");
+    fs.writeFileSync(path.join(root, "secrets", "telegram.json"), '{"token":"TOPSECRET"}');
+    fs.writeFileSync(path.join(root, "config.json"), "{}");
+    const a = api({
+      state: { readJson: (_n: string, f: unknown) => f as never, path: (...p: string[]) => path.join(root, ...p) },
+    });
+    return { root, a };
+  }
+
+  it("exports memory, journal, contacts and a file list, and never reads a secret out", async () => {
+    const { a } = withState();
+    const r = await a.handle("export", new URLSearchParams());
+    const body = r.body as any;
+    expect(r.status).toBe(200);
+    expect(body.memory.durable).toBe("likes tea");
+    expect(body.memory.journal[0].text).toBe("went to the clinic");
+    expect(body.contacts[0].phones).toEqual(["+201112223333"]);
+    const secret = body.files.find((f: any) => f.path === "secrets/telegram.json");
+    expect(secret.content).toMatch(/withheld/);
+    expect(JSON.stringify(body)).not.toContain("TOPSECRET");
+  });
+
+  it("erase needs the exact confirmation and then removes everything in the state folder", async () => {
+    const { root, a } = withState();
+    expect(a.erase("yes").status).toBe(400);
+    expect(a.erase(undefined).status).toBe(400);
+    expect(fs.existsSync(path.join(root, "memory"))).toBe(true);
+    const out = a.erase("ERASE-ALL-MY-DATA");
+    expect(out.status).toBe(200);
+    expect(fs.readdirSync(root)).toEqual([]);
+  });
+});

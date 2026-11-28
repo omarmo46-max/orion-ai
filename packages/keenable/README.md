@@ -1,6 +1,6 @@
 # Keenable
 
-`@orion-ai/keenable` adds two optional tools that use the Keenable search
+`@rafeeq-ai/keenable` adds two optional tools that use the Keenable search
 API: `keenable_search` returns the top web results with page text, and
 `keenable_fetch` returns a public page as markdown.
 
@@ -8,7 +8,7 @@ It works without an account. Turn it on before starting the agent:
 
 ```bash
 export KEENABLE_SEARCH=1
-pnpm orion dev
+pnpm rafeeq dev
 ```
 
 Setting `KEENABLE_API_KEY` also turns it on and lifts the keyless rate limits.

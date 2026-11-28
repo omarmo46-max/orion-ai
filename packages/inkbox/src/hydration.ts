@@ -2,8 +2,8 @@
 import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { fetchPublic, htmlToText } from "@orion-ai/core";
-import type { InboundMessage, Lookup } from "@orion-ai/core";
+import { fetchPublic, htmlToText } from "@rafeeq-ai/core";
+import type { InboundMessage, Lookup } from "@rafeeq-ai/core";
 import type { InkboxChannel } from "./channel.js";
 
 export const INBOUND_ATTACHMENT_LIMIT = 10;

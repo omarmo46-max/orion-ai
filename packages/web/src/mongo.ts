@@ -18,6 +18,7 @@ export class MongoStore implements Store {
     const s = new MongoStore(client, client.db(dbName));
     await s.users.createIndex({ email: 1 }, { unique: true });
     await s.users.createIndex({ agentSecretHash: 1 }, { sparse: true });
+    await s.users.createIndex({ "agents.secretHash": 1 }, { sparse: true });
     await s.sessions.createIndex({ expiresAtDate: 1 }, { expireAfterSeconds: 0 });
     await s.sessions.createIndex({ userId: 1 });
     await s.codes.createIndex({ expiresAtDate: 1 }, { expireAfterSeconds: 0 });
@@ -48,7 +49,7 @@ export class MongoStore implements Store {
     return strip<User>(await this.users.findOne({ _id: id }));
   }
   async userBySecretHash(hash: string) {
-    return strip<User>(await this.users.findOne({ agentSecretHash: hash }));
+    return strip<User>(await this.users.findOne({ $or: [{ agentSecretHash: hash }, { "agents.secretHash": hash }] }));
   }
   async updateUser(id: string, patch: Partial<Omit<User, "id">>) {
     const set: Record<string, unknown> = {};

@@ -23,6 +23,7 @@ export {
 } from "./maritime.js";
 export { detectComputer, waitForDesktopd, DESKTOPD_WAIT_MS, DESKTOPD_BACKOFF_MS, type DetectComputerOptions, type WaitForDesktopdOptions } from "./detect.js";
 export { computerGuidance } from "./guidance.js";
+export { LocalBrowserBackend, findBrowser, playwrightLauncher, toPlaywrightKey, type LocalBackendOptions, type LocalBrowserLauncher, type LocalBrowserSession, type LocalPage, type PlaywrightLaunchOptions } from "./local.js";
 export {
   ACTION_ENUM,
   ComputerActionSchema,

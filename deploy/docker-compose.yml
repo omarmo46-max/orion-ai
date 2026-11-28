@@ -4,7 +4,7 @@
 #
 # The agent answers on http://127.0.0.1:8080 (POST /chat {"message": "hi"}). The port is
 # published on loopback only: /chat is the owner's surface and has no login of its own.
-# Set ORION_CHAT_TOKEN in deploy/.env and send it as `Authorization: Bearer <token>`
+# Set RAFEEQ_CHAT_TOKEN in deploy/.env and send it as `Authorization: Bearer <token>`
 # if anything but this machine should be able to talk to the agent.
 # Without Inkbox keys the agent still runs: replies go to its console outbox (docker logs).
 #
@@ -19,13 +19,13 @@ services:
     build:
       context: ..
       dockerfile: deploy/Dockerfile.agent
-    image: orion-ai-agent:local
+    image: rafeeq-ai-agent:local
     env_file:
       - .env
     environment:
       PORT: "8080"
-      ORION_DATA_DIR: /data
-      ORION_SKILLS_DIR: /app/skills
+      RAFEEQ_DATA_DIR: /data
+      RAFEEQ_SKILLS_DIR: /app/skills
     ports:
       - "127.0.0.1:8080:8080"
     volumes:
@@ -36,7 +36,7 @@ services:
     build:
       context: ..
       dockerfile: deploy/Dockerfile.gateway
-    image: orion-ai-gateway:local
+    image: rafeeq-ai-gateway:local
     env_file:
       - .env
     profiles: ["gateway"]

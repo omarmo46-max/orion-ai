@@ -1,15 +1,27 @@
 {
-  "name": "@orion-ai/web",
+  "name": "@rafeeq-ai/web",
   "version": "0.1.0",
-  "description": "Orion AI website: public pages, email accounts on MongoDB, and the dashboard that talks to each person's agent",
+  "description": "Rafeeq AI website: public pages, email accounts on MongoDB, and the dashboard that talks to each person's agent",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
-  "bin": { "orion-web": "./dist/main.js" },
-  "files": ["dist", "README.md"],
-  "engines": { "node": ">=22.19.0" },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "rafeeq-web": "./dist/main.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.19.0"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
@@ -17,6 +29,14 @@
     "lint": "tsc -p tsconfig.json --noEmit",
     "start": "node dist/main.js"
   },
-  "dependencies": { "mongodb": "^6.10.0" },
-  "devDependencies": { "@types/node": "^22.15.0", "typescript": "^5.8.3", "vitest": "^3.2.4" }
+  "dependencies": {
+    "mongodb": "^6.10.0",
+    "nodemailer": "^6.9.16"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4",
+    "@types/nodemailer": "^6.4.17"
+  }
 }

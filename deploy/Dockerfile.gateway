@@ -1,4 +1,4 @@
-# Orion AI gateway image: the stateless relay from Inkbox webhooks to Maritime agents,
+# Rafeeq AI gateway image: the stateless relay from Inkbox webhooks to Maritime agents,
 # plus the signup and connect pages. One per deployment, many users.
 FROM node:22-slim AS base
 ENV PNPM_HOME=/pnpm

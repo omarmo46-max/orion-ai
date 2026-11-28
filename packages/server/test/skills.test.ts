@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { ToolContext, ToolResultLike } from "@orion-ai/core";
+import type { ToolContext, ToolResultLike } from "@rafeeq-ai/core";
 import {
   LOAD_SKILL_TOOL,
   SKILL_FILE_MAX_BYTES,
@@ -26,7 +26,7 @@ const textOf = (r: ToolResultLike) => (typeof r === "string" ? r : r.content.map
 
 describe("skills", () => {
   let dir: string;
-  beforeEach(() => (dir = mkdtempSync(join(tmpdir(), "orion-skills-"))));
+  beforeEach(() => (dir = mkdtempSync(join(tmpdir(), "rafeeq-skills-"))));
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
   it("resolves explicit, then env, then the repo folder, skipping missing dirs", () => {
@@ -34,8 +34,8 @@ describe("skills", () => {
     const b = join(dir, "b");
     mkdirSync(a);
     mkdirSync(b);
-    expect(resolveSkillsDir({ explicit: a, env: { ORION_SKILLS_DIR: b } })).toBe(a);
-    expect(resolveSkillsDir({ explicit: join(dir, "missing"), env: { ORION_SKILLS_DIR: b } })).toBe(b);
+    expect(resolveSkillsDir({ explicit: a, env: { RAFEEQ_SKILLS_DIR: b } })).toBe(a);
+    expect(resolveSkillsDir({ explicit: join(dir, "missing"), env: { RAFEEQ_SKILLS_DIR: b } })).toBe(b);
     expect(resolveSkillsDir({ env: {} })).toBeUndefined();
     // The repo's own skills folder, relative to a module three levels down.
     const fakeModule = `file://${join(dir, "packages", "server", "dist", "boot.js")}`;

@@ -2,7 +2,7 @@ import { createHmac } from "node:crypto";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { InkboxProvisioner } from "@orion-ai/inkbox";
+import type { InkboxProvisioner } from "@rafeeq-ai/inkbox";
 import type { UserRecord } from "../src/store.js";
 
 export function tempDir(prefix = "gateway-test-"): string {

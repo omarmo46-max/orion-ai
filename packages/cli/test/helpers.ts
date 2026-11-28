@@ -11,7 +11,7 @@ export interface Run {
 }
 
 export function tmpDir(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), "orion-cli-"));
+  return fs.mkdtempSync(path.join(os.tmpdir(), "rafeeq-cli-"));
 }
 
 export function makeIo(extra: Partial<CliIo> = {}): { io: CliIo; out: () => string; err: () => string } {

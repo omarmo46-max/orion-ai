@@ -10,9 +10,8 @@ import { getBuiltinModel, getBuiltinModels, getBuiltinProviders } from "@earendi
 export const OPENAI_COMPATIBLE_PROVIDER = "openai-compatible";
 
 const EXAMPLES = [
-  "anthropic/claude-fable-5-1",
-  "anthropic/claude-opus-5-5",
   "anthropic/claude-sonnet-5-5",
+  "anthropic/claude-opus-5-5",
   "openai/gpt-5.4",
   "openai-compatible/<model-id> (uses OPENAI_BASE_URL and OPENAI_API_KEY)",
 ];

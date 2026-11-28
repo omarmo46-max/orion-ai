@@ -1,5 +1,5 @@
-# Orion AI secret-scan rules. Default gitleaks rules plus the key shapes of the services we use.
-title = "orion-ai"
+# Rafeeq AI secret-scan rules. Default gitleaks rules plus the key shapes of the services we use.
+title = "rafeeq-ai"
 
 [extend]
 useDefault = true

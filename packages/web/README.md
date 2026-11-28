@@ -1,4 +1,4 @@
-# @orion-ai/web
+# @rafeeq-ai/web
 
 The website: public pages, email accounts on MongoDB, and a dashboard that talks to each person's own agent.
 
@@ -8,8 +8,8 @@ The website: public pages, email accounts on MongoDB, and a dashboard that talks
 WEB_MONGODB_URI=mongodb+srv://...   # required in production
 WEB_SECRET_KEY=$(openssl rand -base64 32)   # required in production: encrypts API keys and tokens
 WEB_PUBLIC_URL=https://your-domain.com
-WEB_BRAND="Orion AI"           # optional
-pnpm --filter @orion-ai/web build && pnpm --filter @orion-ai/web start
+WEB_BRAND="Rafeeq AI"           # optional
+pnpm --filter @rafeeq-ai/web build && pnpm --filter @rafeeq-ai/web start
 ```
 
 Without `WEB_MONGODB_URI` it runs on in-memory storage for local trials (accounts are lost on restart).
@@ -25,8 +25,8 @@ Every page shows the assistant's real state, read from its owner API (`GET /owne
 
 ## Connecting an agent
 
-1. In the dashboard open Connection and enter the agent's public https address and its `ORION_CHAT_TOKEN`.
-2. The first time, the page shows a callback secret once. Put it on the agent as `ORION_WEB_URL` and `ORION_WEB_SECRET`.
+1. In the dashboard open Connection and enter the agent's public https address and its `RAFEEQ_CHAT_TOKEN`.
+2. The first time, the page shows a callback secret once. Put it on the agent as `RAFEEQ_WEB_URL` and `RAFEEQ_WEB_SECRET`.
 3. The dashboard then reads `/status`, sends dashboard actions to `/chat` as commands, and hands model settings to `PUT /model`.
 
 ## Your own AI model
@@ -36,3 +36,17 @@ The owner adds a provider, a model name and an API key (Anthropic, OpenAI, Googl
 ## Security notes
 
 Passwords: scrypt. Sessions: random cookie (hash stored), HttpOnly, SameSite=Lax, 14 days. CSRF token on every POST. Rate limits on sign-up, sign-in, codes, chat and key tests. Codes: 6 digits, hashed, 10 minutes, 5 attempts. The agent address a user types is fetched by this server, so it must be https and must not resolve to a private address (DNS rebinding is not fully covered: run this server where it cannot reach your internal network). Strict CSP: scripts only from the site itself.
+
+## Settings added in the fixes round
+
+| Variable | What it does |
+|---|---|
+| `WEB_SMTP_HOST`, `WEB_SMTP_PORT`, `WEB_SMTP_USER`, `WEB_SMTP_PASS`, `WEB_SMTP_SECURE`, `WEB_MAIL_FROM` (or `WEB_SMTP_URL`) | Real email for verification and reset codes. In production the site refuses to start without it (`WEB_ALLOW_CONSOLE_MAIL=1` overrides, for a private test only). |
+| `WEB_DATA_DIR` | Keeps accounts in one JSON file when there is no MongoDB. Production now needs `WEB_MONGODB_URI` or `WEB_DATA_DIR`. |
+| `WEB_TRUST_PROXY` | `auto` (default: trust forwarded headers only from a proxy on this machine, so tunnels work), `cloudflare`, `1` or a hop count (uses the address from the right of `X-Forwarded-For`), `off`. |
+| `WEB_ALLOW_PRIVATE_AGENTS` | A list of trusted private hosts, IPs or IPv4 CIDRs (`agent.lan,192.168.1.0/24`). `1` is refused: it used to switch the SSRF guard off. |
+| `WEB_AGENTS_DIR` | Turns on "Create assistant" in the dashboard: the site starts one agent process per assistant here (free path, one machine, small trusted group). Needs `pnpm build` first. |
+| `WEB_AGENT_MODEL`, `WEB_AGENT_ANTHROPIC_API_KEY`, `WEB_AGENT_ENTRY`, `WEB_MAX_AGENTS_PER_USER` | Defaults for those assistants. The website's own secrets are never passed to them. |
+| `WEB_CONTACT_EMAIL`, `WEB_GOVERNING_LAW` | Shown in the Terms and Privacy pages. |
+
+Data export and account deletion now include each assistant: export reads its memory, journal, contacts and schedules; deletion asks it to erase them (assistants started here are stopped and their folder deleted). If an assistant cannot be reached the account is kept unless the person ticks "delete anyway".

@@ -1,20 +1,20 @@
 #!/bin/sh
-# Agent entrypoint. Runs the server as the unprivileged `orion` user.
+# Agent entrypoint. Runs the server as the unprivileged `rafeeq` user.
 #
 # Containers usually start as root, and Maritime mounts /data owned by root. The only
-# root work here is making /data writable by `orion`; then privileges are dropped
+# root work here is making /data writable by `rafeeq`; then privileges are dropped
 # for good with setpriv. When the container is already unprivileged (docker run --user,
 # a platform that sets the user), nothing changes and the command runs as is.
 set -eu
 
-DATA_DIR="${ORION_DATA_DIR:-/data}"
-RUN_USER="${ORION_RUN_USER:-orion}"
+DATA_DIR="${RAFEEQ_DATA_DIR:-/data}"
+RUN_USER="${RAFEEQ_RUN_USER:-rafeeq}"
 
 if [ "$(id -u)" = "0" ]; then
   if id "$RUN_USER" >/dev/null 2>&1; then
     mkdir -p "$DATA_DIR"
     # Top level and the secrets dir only: a large workspace does not need a recursive chown
-    # on every boot, and anything the server creates is owned by orion already.
+    # on every boot, and anything the server creates is owned by rafeeq already.
     chown "$RUN_USER":"$RUN_USER" "$DATA_DIR"
     if [ -d "$DATA_DIR/secrets" ]; then chown -R "$RUN_USER":"$RUN_USER" "$DATA_DIR/secrets"; fi
     # Files a previous root-run image left behind: hand them over once.

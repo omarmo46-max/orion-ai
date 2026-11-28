@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { ContactStore, StateDir, type OrionConfig } from "@orion-ai/core";
+import { ContactStore, StateDir, type RafeeqConfig } from "@rafeeq-ai/core";
 import type { ProvisionerLike } from "../src/inkbox-client.js";
 import { readSecrets } from "../src/secrets.js";
 import { readJson, run, tmpDir } from "./helpers.js";
@@ -34,19 +34,19 @@ function fakeProvisioner(opts: { takenHandles?: string[] } = {}) {
     },
     async createInvitation(input) {
       calls.push({ method: "createInvitation", args: [input] });
-      return { id: "inv_1", invitationUrl: "https://inkbox.ai/i/inv_1", agentHandoffPrompt: "Connect your agent to @maria-orion" };
+      return { id: "inv_1", invitationUrl: "https://inkbox.ai/i/inv_1", agentHandoffPrompt: "Connect your agent to @maria-rafeeq" };
     },
   };
   return { p, calls, factoryOpts: [] as unknown[] };
 }
 
-const initArgs = ["init", "--name", "Maria", "--phone", "+14155550100", "--handle", "maria-orion"];
+const initArgs = ["init", "--name", "Maria", "--phone", "+14155550100", "--handle", "maria-rafeeq"];
 
 describe("init with INKBOX_ADMIN_API_KEY", () => {
   it("provisions the identity with iMessage, mints keys, writes 0600 secrets and prints connect steps", async () => {
     const dir = tmpDir();
     const fake = fakeProvisioner();
-    const r = await run(initArgs, { ORION_DATA_DIR: dir, INKBOX_ADMIN_API_KEY: "ak_admin" }, {
+    const r = await run(initArgs, { RAFEEQ_DATA_DIR: dir, INKBOX_ADMIN_API_KEY: "ak_admin" }, {
       createProvisioner: (o) => {
         fake.factoryOpts.push(o);
         return fake.p;
@@ -57,13 +57,13 @@ describe("init with INKBOX_ADMIN_API_KEY", () => {
     const methods = fake.calls.map((c) => c.method);
     expect(methods).toEqual(["provisionIdentity", "mintIdentityKey", "ensureSigningKey", "routerInfo"]);
     const input = fake.calls[0]!.args[0] as { handle: string; imessage: boolean; phone: boolean };
-    expect(input.handle).toBe("maria-orion");
+    expect(input.handle).toBe("maria-rafeeq");
     expect(input.imessage).toBe(true);
     expect(input.phone).toBe(false);
 
     const file = path.join(dir, "secrets", "inkbox.json");
     expect(fs.statSync(file).mode & 0o777).toBe(0o600);
-    expect(readSecrets(dir)).toMatchObject({ handle: "maria-orion", identityId: "idn_1", apiKey: "ik_minted", signingKey: "whsec_signing" });
+    expect(readSecrets(dir)).toMatchObject({ handle: "maria-rafeeq", identityId: "idn_1", apiKey: "ik_minted", signingKey: "whsec_signing" });
     expect(r.out).toContain("export INKBOX_API_KEY=ik_minted");
     expect(r.out).toContain("export INKBOX_SIGNING_KEY=whsec_signing");
     expect(r.out).toContain("connect @x");
@@ -72,20 +72,20 @@ describe("init with INKBOX_ADMIN_API_KEY", () => {
 
   it("adopts the handle Inkbox actually assigned and saves it in config", async () => {
     const dir = tmpDir();
-    const fake = fakeProvisioner({ takenHandles: ["maria-orion"] });
-    const r = await run(initArgs, { ORION_DATA_DIR: dir, INKBOX_ADMIN_API_KEY: "ak" }, { createProvisioner: () => fake.p });
+    const fake = fakeProvisioner({ takenHandles: ["maria-rafeeq"] });
+    const r = await run(initArgs, { RAFEEQ_DATA_DIR: dir, INKBOX_ADMIN_API_KEY: "ak" }, { createProvisioner: () => fake.p });
     expect(r.code, r.err).toBe(0);
-    expect(r.err).toContain("@maria-orion-2");
-    expect(readJson<OrionConfig>(dir, "config.json").agent.handle).toBe("maria-orion-2");
-    expect(readSecrets(dir)?.handle).toBe("maria-orion-2");
+    expect(r.err).toContain("@maria-rafeeq-2");
+    expect(readJson<RafeeqConfig>(dir, "config.json").agent.handle).toBe("maria-rafeeq-2");
+    expect(readSecrets(dir)?.handle).toBe("maria-rafeeq-2");
   });
 
   it("does not provision twice for the same handle", async () => {
     const dir = tmpDir();
     const fake = fakeProvisioner();
-    await run(initArgs, { ORION_DATA_DIR: dir, INKBOX_ADMIN_API_KEY: "ak" }, { createProvisioner: () => fake.p });
+    await run(initArgs, { RAFEEQ_DATA_DIR: dir, INKBOX_ADMIN_API_KEY: "ak" }, { createProvisioner: () => fake.p });
     const before = fake.calls.length;
-    const r = await run(initArgs, { ORION_DATA_DIR: dir, INKBOX_ADMIN_API_KEY: "ak" }, { createProvisioner: () => fake.p });
+    const r = await run(initArgs, { RAFEEQ_DATA_DIR: dir, INKBOX_ADMIN_API_KEY: "ak" }, { createProvisioner: () => fake.p });
     expect(r.code, r.err).toBe(0);
     expect(r.out).toContain("already provisioned");
     expect(fake.calls.slice(before).map((c) => c.method)).toEqual(["routerInfo"]);
@@ -93,10 +93,10 @@ describe("init with INKBOX_ADMIN_API_KEY", () => {
 
   it("imports an existing identity only when explicitly requested", async () => {
     const fresh = fakeProvisioner();
-    await run(initArgs, { ORION_DATA_DIR: tmpDir(), INKBOX_ADMIN_API_KEY: "ak" }, { createProvisioner: () => fresh.p });
+    await run(initArgs, { RAFEEQ_DATA_DIR: tmpDir(), INKBOX_ADMIN_API_KEY: "ak" }, { createProvisioner: () => fresh.p });
     expect(fresh.calls[0]!.args[0]).toMatchObject({ reuseExisting: false });
     const imported = fakeProvisioner();
-    await run([...initArgs, "--use-existing"], { ORION_DATA_DIR: tmpDir(), INKBOX_ADMIN_API_KEY: "ak", INKBOX_SIGNING_KEY: "whsec_supplied" }, { createProvisioner: () => imported.p });
+    await run([...initArgs, "--use-existing"], { RAFEEQ_DATA_DIR: tmpDir(), INKBOX_ADMIN_API_KEY: "ak", INKBOX_SIGNING_KEY: "whsec_supplied" }, { createProvisioner: () => imported.p });
     expect(imported.calls[0]!.args[0]).toMatchObject({ reuseExisting: true });
     expect(imported.calls.find((call) => call.method === "ensureSigningKey")?.args[1]).toMatchObject({ knownSigningKey: "whsec_supplied", rotate: false });
   });
@@ -104,7 +104,7 @@ describe("init with INKBOX_ADMIN_API_KEY", () => {
   it("rotates an existing profile's signing key only with the explicit flag", async () => {
     const dir = tmpDir();
     const fake = fakeProvisioner();
-    const env = { ORION_DATA_DIR: dir, INKBOX_ADMIN_API_KEY: "ak" };
+    const env = { RAFEEQ_DATA_DIR: dir, INKBOX_ADMIN_API_KEY: "ak" };
     await run(initArgs, env, { createProvisioner: () => fake.p });
     fake.calls.length = 0;
     const result = await run([...initArgs, "--rotate-signing-key"], env, { createProvisioner: () => fake.p });
@@ -117,7 +117,7 @@ describe("init with INKBOX_ADMIN_API_KEY", () => {
   it("resumes the saved identity after signing setup fails", async () => {
     const dir = tmpDir();
     const fake = fakeProvisioner();
-    const env = { ORION_DATA_DIR: dir, INKBOX_ADMIN_API_KEY: "ak" };
+    const env = { RAFEEQ_DATA_DIR: dir, INKBOX_ADMIN_API_KEY: "ak" };
     const ensure = fake.p.ensureSigningKey;
     fake.p.ensureSigningKey = async () => { throw new Error("Signing setup unavailable"); };
     expect((await run(initArgs, env, { createProvisioner: () => fake.p })).code).toBe(1);
@@ -131,7 +131,7 @@ describe("init with INKBOX_ADMIN_API_KEY", () => {
   });
 
   it("refuses to provision without a handle", async () => {
-    const r = await run(["init", "--name", "Maria"], { ORION_DATA_DIR: tmpDir(), INKBOX_ADMIN_API_KEY: "ak" }, { createProvisioner: () => fakeProvisioner().p });
+    const r = await run(["init", "--name", "Maria"], { RAFEEQ_DATA_DIR: tmpDir(), INKBOX_ADMIN_API_KEY: "ak" }, { createProvisioner: () => fakeProvisioner().p });
     expect(r.code).toBe(1);
     expect(r.err).toContain("--handle is required");
   });
@@ -141,8 +141,8 @@ describe("connect", () => {
   it("prints the router number and writes the QR PNG", async () => {
     const dir = tmpDir();
     const fake = fakeProvisioner();
-    await run(initArgs, { ORION_DATA_DIR: dir, INKBOX_ADMIN_API_KEY: "ak" }, { createProvisioner: () => fake.p });
-    const r = await run(["connect"], { ORION_DATA_DIR: dir }, { createProvisioner: () => fake.p });
+    await run(initArgs, { RAFEEQ_DATA_DIR: dir, INKBOX_ADMIN_API_KEY: "ak" }, { createProvisioner: () => fake.p });
+    const r = await run(["connect"], { RAFEEQ_DATA_DIR: dir }, { createProvisioner: () => fake.p });
     expect(r.code, r.err).toBe(0);
     expect(r.out).toContain("+14155550199");
     expect(r.out).toContain("sms:+14155550199");
@@ -153,7 +153,7 @@ describe("connect", () => {
   });
 
   it("fails clearly when there is no key at all", async () => {
-    const r = await run(["connect"], { ORION_DATA_DIR: tmpDir() });
+    const r = await run(["connect"], { RAFEEQ_DATA_DIR: tmpDir() });
     expect(r.code).toBe(1);
     expect(r.err).toContain("INKBOX_ADMIN_API_KEY");
   });
@@ -163,28 +163,28 @@ describe("invite", () => {
   it("upserts the contact with tier and handle, allows A2A on our side and creates an invitation", async () => {
     const dir = tmpDir();
     const fake = fakeProvisioner();
-    await run(initArgs, { ORION_DATA_DIR: dir, INKBOX_ADMIN_API_KEY: "ak" }, { createProvisioner: () => fake.p });
+    await run(initArgs, { RAFEEQ_DATA_DIR: dir, INKBOX_ADMIN_API_KEY: "ak" }, { createProvisioner: () => fake.p });
     fake.calls.length = 0;
     const r = await run(
-      ["invite", "Sam Lee", "--tier", "partner", "--email", "sam@example.com", "--handle", "@Sam-Orion"],
-      { ORION_DATA_DIR: dir, INKBOX_ADMIN_API_KEY: "ak" },
+      ["invite", "Sam Lee", "--tier", "partner", "--email", "sam@example.com", "--handle", "@Sam-Rafeeq"],
+      { RAFEEQ_DATA_DIR: dir, INKBOX_ADMIN_API_KEY: "ak" },
       { createProvisioner: () => fake.p },
     );
     expect(r.code, r.err).toBe(0);
     const contact = new ContactStore(new StateDir(dir)).get("sam-lee");
     expect(contact?.tier).toBe("partner");
     expect(contact?.emails).toEqual(["sam@example.com"]);
-    expect(contact?.agentHandle).toBe("sam-orion");
+    expect(contact?.agentHandle).toBe("sam-rafeeq");
     expect(fake.calls.map((c) => c.method)).toEqual(["addContactRule", "createInvitation"]);
-    expect(fake.calls[0]!.args).toEqual(["maria-orion", "sam-orion", "both"]);
-    expect(fake.calls[1]!.args[0]).toEqual({ peerHandles: ["maria-orion"], recipientEmail: "sam@example.com" });
+    expect(fake.calls[0]!.args).toEqual(["maria-rafeeq", "sam-rafeeq", "both"]);
+    expect(fake.calls[1]!.args[0]).toEqual({ peerHandles: ["maria-rafeeq"], recipientEmail: "sam@example.com" });
     expect(r.out).toContain("https://inkbox.ai/i/inv_1");
-    expect(r.out).toContain("Connect your agent to @maria-orion");
+    expect(r.out).toContain("Connect your agent to @maria-rafeeq");
   });
 
   it("saves the contact even without an admin key and keeps earlier fields on re-invite", async () => {
     const dir = tmpDir();
-    const env = { ORION_DATA_DIR: dir };
+    const env = { RAFEEQ_DATA_DIR: dir };
     expect((await run(["invite", "Sam Lee", "--tier", "friend", "--phone", "+14155550199"], env)).code).toBe(0);
     const r = await run(["invite", "Sam Lee", "--tier", "family", "--email", "sam@example.com"], env);
     expect(r.code, r.err).toBe(0);
@@ -197,7 +197,7 @@ describe("invite", () => {
 
   it("refuses --tier staff without an agent handle, and accepts it with --handle", async () => {
     const dir = tmpDir();
-    const env = { ORION_DATA_DIR: dir };
+    const env = { RAFEEQ_DATA_DIR: dir };
     const bad = await run(["invite", "Research", "--tier", "staff", "--email", "research@team.example"], env);
     expect(bad.code).toBe(2);
     expect(bad.err).toContain('Tier "staff" is only for agents');
@@ -209,7 +209,7 @@ describe("invite", () => {
   });
 
   it("requires a name and a valid tier", async () => {
-    const env = { ORION_DATA_DIR: tmpDir() };
+    const env = { RAFEEQ_DATA_DIR: tmpDir() };
     expect((await run(["invite", "--tier", "friend"], env)).code).toBe(2);
     expect((await run(["invite", "Sam", "--tier", "vip"], env)).code).toBe(2);
     expect((await run(["invite", "Sam"], env)).err).toContain("--tier is required");

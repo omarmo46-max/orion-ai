@@ -21,9 +21,9 @@ jobs:
       fail-fast: false
       matrix:
         image:
-          - name: orion-ai-agent
+          - name: rafeeq-ai-agent
             dockerfile: deploy/Dockerfile.agent
-          - name: orion-ai-gateway
+          - name: rafeeq-ai-gateway
             dockerfile: deploy/Dockerfile.gateway
     steps:
       - uses: actions/checkout@v4

@@ -9,6 +9,9 @@ export interface AppCtx {
   user: User;
   path: string;
   agentConnected: boolean;
+  /** The website can start assistants itself (WEB_AGENTS_DIR is set). */
+  canCreate?: boolean;
+  maxAgents?: number;
 }
 
 export const PROVIDERS: Record<string, { label: string; needsBaseUrl?: boolean; sample: string }> = {
@@ -85,18 +88,57 @@ export function modelPage(c: AppCtx, m: ModelConfig | undefined, flash: Flash): 
 <div class="panel"><div class="ph"><h3>How it works</h3></div><div class="pb"><p>While your model works, your assistant uses it instead of the default one. If it stops, for example because the key is invalid or the quota is used up, the default model takes over automatically and your assistant tells you that your model stopped. Fix the key here and switch back whenever you like.</p></div></div>`;
 }
 
-export function connectionPage(c: AppCtx, user: User, flash: Flash, newSecret?: string, publicUrl?: string): string {
-  const secretBox = newSecret
-    ? `<div class="alert ok"><b>Callback secret (shown once)</b><br>Add these to your assistant's environment so it can report model problems here:<br><code>ORION_WEB_URL=${esc(publicUrl ?? "")}</code><br><code>ORION_WEB_SECRET=${esc(newSecret)}</code></div>`
+export interface ConnectionView {
+  agents: Array<{ id: string; name: string; kind: "local" | "remote"; url: string; active: boolean }>;
+  /** Shown once, right after an assistant was created. */
+  created?: { name: string; claimCode?: string; telegram: boolean };
+  /** Shown once, right after a remote address was saved. */
+  newSecret?: string;
+  publicUrl?: string;
+}
+
+export function connectionPage(c: AppCtx, user: User, flash: Flash, view: ConnectionView = { agents: [] }): string {
+  const secretBox = view.newSecret
+    ? `<div class="alert ok"><b>Callback secret (shown once)</b><br>Add these to your assistant's environment so it can report model problems here:<br><code>RAFEEQ_WEB_URL=${esc(view.publicUrl ?? "")}</code><br><code>RAFEEQ_WEB_SECRET=${esc(view.newSecret)}</code></div>`
     : "";
-  return `${flashBox(flash)}${secretBox}
-<div class="panel"><div class="ph"><h3>Your assistant</h3>${user.agentUrl ? '<span class="tag ok">Connected</span>' : '<span class="tag gray">Not connected</span>'}</div><div class="pb">
+  const createdBox = view.created
+    ? `<div class="alert ok"><b>${esc(view.created.name)} is running.</b><br>${
+        view.created.telegram && view.created.claimCode
+          ? `Open your Telegram bot and send this message to make it yours (shown once, valid 48 hours):<br><code>/start ${esc(view.created.claimCode)}</code>`
+          : "It has no chat channel yet. Create a Telegram bot with @BotFather and add its token by creating the assistant again, or connect another channel from Channels."
+      }</div>`
+    : "";
+  const list = view.agents.length
+    ? `<div class="tbl"><table><thead><tr><th>Name</th><th>Where</th><th></th></tr></thead><tbody>${view.agents
+        .map(
+          (a) =>
+            `<tr><td>${esc(a.name)} ${a.active ? '<span class="tag ok">In use</span>' : ""}</td><td class="muted small">${a.kind === "local" ? "Started here" : esc(a.url)}</td><td class="row">${
+              a.active ? "" : `<form method="post" action="/app/agents/switch">${hidden(c)}<input type="hidden" name="id" value="${esc(a.id)}"><button class="btn ghost sm" type="submit">Use this one</button></form>`
+            }<form method="post" action="/app/agents/remove" onsubmit="return confirm('${a.kind === "local" ? "This stops the assistant and permanently deletes everything it remembers. Continue?" : "Remove this connection? The assistant itself is not touched."}')">${hidden(c)}<input type="hidden" name="id" value="${esc(a.id)}"><button class="btn ${a.kind === "local" ? "danger " : "ghost "}sm" type="submit">${a.kind === "local" ? "Delete assistant" : "Remove"}</button></form></td></tr>`,
+        )
+        .join("")}</tbody></table></div>`
+    : '<p class="muted">You have no assistant yet.</p>';
+  const atLimit = c.maxAgents !== undefined && view.agents.length >= c.maxAgents;
+  const create = c.canCreate
+    ? `<div class="panel"><div class="ph"><h3>Create an assistant</h3></div><div class="pb">${
+        atLimit
+          ? `<p class="muted">You have reached the limit of ${c.maxAgents} assistants. Delete one to create another.</p>`
+          : `<form method="post" action="/app/agents/create" autocomplete="off">${hidden(c)}
+<label for="an">Name</label><input id="an" type="text" name="name" required maxlength="40" placeholder="My assistant" value="My assistant">
+<label for="tb">Telegram bot token (recommended)</label><input id="tb" type="password" name="telegram" autocomplete="off" maxlength="120" placeholder="123456789:AA...">
+<p class="hint">Make a bot with @BotFather on Telegram and paste its token. That is how you talk to your assistant. It is encrypted before it is stored and given only to your assistant. Leave it empty to add a channel later.</p>
+<div class="row" style="margin-top:22px"><button class="btn" type="submit">Create assistant</button></div></form>`
+      }</div></div>`
+    : "";
+  return `${flashBox(flash)}${createdBox}${secretBox}
+<div class="panel"><div class="ph"><h3>Your assistants</h3>${user.agentUrl ? '<span class="tag ok">Connected</span>' : '<span class="tag gray">Not connected</span>'}</div><div class="pb">${list}</div></div>
+${create}
+<div class="panel"><div class="ph"><h3>Connect an assistant you run yourself</h3></div><div class="pb">
 <form method="post" action="/app/connection" autocomplete="off">${hidden(c)}
-<label for="url">Address</label><input id="url" type="url" name="url" required placeholder="https://your-assistant.example.com" value="${esc(user.agentUrl ?? "")}">
-<label for="tok">Access token</label><input id="tok" type="password" name="token" ${user.agentUrl ? "" : "required"} autocomplete="off" placeholder="${user.agentUrl ? "Leave empty to keep the saved token" : ""}">
-<p class="hint">This is the <code>ORION_CHAT_TOKEN</code> of your assistant. It is encrypted before it is stored. The address must be public and use https.</p>
-<div class="row" style="margin-top:22px"><button class="btn" type="submit">Save and check</button></div></form>
-${user.agentUrl ? `<form method="post" action="/app/connection/disconnect" style="margin-top:14px">${hidden(c)}<button class="btn ghost sm" type="submit">Disconnect</button></form>` : ""}</div></div>`;
+<label for="url">Address</label><input id="url" type="url" name="url" required placeholder="https://your-assistant.example.com" value="">
+<label for="tok">Access token</label><input id="tok" type="password" name="token" autocomplete="off" placeholder="Leave empty to keep the saved token for the same address">
+<p class="hint">This is the <code>RAFEEQ_CHAT_TOKEN</code> of your assistant. It is encrypted before it is stored. The address must be public and use https.</p>
+<div class="row" style="margin-top:22px"><button class="btn" type="submit">Save and check</button></div></form></div></div>`;
 }
 
 export function accountPage(c: AppCtx, flash: Flash): string {
@@ -112,8 +154,9 @@ export function accountPage(c: AppCtx, flash: Flash): string {
 
 export function dataPage(c: AppCtx, flash: Flash): string {
   return `${flashBox(flash)}
-<div class="panel"><div class="ph"><h3>Export your data</h3></div><div class="pb"><p>Download your profile and settings as a JSON file. Secrets such as API keys are never included.</p><p style="margin-top:18px"><a class="btn ghost" href="/app/data/export">Download export</a></p></div></div>
-<div class="panel"><div class="ph"><h3>Delete your account</h3></div><div class="pb"><p>This permanently deletes your account, your saved model key and your connection. It does not delete data held by your own assistant.</p>
+<div class="panel"><div class="ph"><h3>Export your data</h3></div><div class="pb"><p>Download your profile and settings as a JSON file, together with what each of your assistants stores about you: its memory and journal, contacts, schedules and a list of its files. Secrets such as API keys and tokens are never included.</p><p style="margin-top:18px"><a class="btn ghost" href="/app/data/export">Download export</a></p></div></div>
+<div class="panel"><div class="ph"><h3>Delete your account</h3></div><div class="pb"><p>This permanently deletes your account, your saved model key and your connection, and it asks each of your assistants to erase everything it stores about you (memory, contacts, schedules, files). An assistant started from this website is stopped and its data folder deleted. If an assistant you run yourself cannot be reached, we tell you and keep your account so you can try again, unless you choose to delete the account anyway.</p>
 <form method="post" action="/app/data/delete">${hidden(c)}<label for="dp">Your password</label><input id="dp" type="password" name="password" required autocomplete="current-password">
-<label for="dc">Type DELETE to confirm</label><input id="dc" type="text" name="confirm" required autocomplete="off"><div style="margin-top:22px"><button class="btn danger" type="submit">Delete my account</button></div></form></div></div>`;
+<label for="dc">Type DELETE to confirm</label><input id="dc" type="text" name="confirm" required autocomplete="off">
+<label class="chk"><input type="checkbox" name="force" value="1"> Delete my account even if an assistant cannot be reached to erase its data</label><div style="margin-top:22px"><button class="btn danger" type="submit">Delete my account</button></div></form></div></div>`;
 }

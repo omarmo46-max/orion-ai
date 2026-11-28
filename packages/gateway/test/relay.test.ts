@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { EventDeduper, conversationIdOf, isDeliveryEvent, relayEvent } from "../src/relay.js";
 import { fakeMaritime, imessageEvent, readyUser, signHeaders } from "./helpers.js";
 
-const PREFIX = "@@orion-event@@";
+const PREFIX = "@@rafeeq-event@@";
 
 function deps(mar = fakeMaritime()) {
   return {

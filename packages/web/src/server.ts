@@ -1,14 +1,16 @@
 import crypto from "node:crypto";
 import http from "node:http";
+import net from "node:net";
 import { AgentClient, checkAgentUrl } from "./agent.js";
-import { accountPage, connectionPage, dataPage, modelPage, overview, PROVIDERS, shell, type AppCtx, type Flash } from "./app.js";
+import { accountPage, connectionPage, dataPage, modelPage, overview, PROVIDERS, shell, type AppCtx, type ConnectionView, type Flash } from "./app.js";
 import type { WebConfig } from "./config.js";
 import { code6, hashPassword, open, safeEqual, seal, sha256, token, verifyPassword } from "./crypto.js";
 import type { Mailer } from "./mailer.js";
 import { activityPage, appsPage, approvalsPage, BACK_PATHS, channelsPage, memoryPage, notConnected, pagesPage, paymentsPage, peoplePage, schedulesPage, securityPage, skillsPage, unavailable, type SecCtx } from "./sections.js";
 import { FAVICON_PNG_B64, FAVICON_SVG, MARK_SVG, OG_PNG_B64, PUBLIC_PATHS, TOUCH_ICON_PNG_B64, WEBMANIFEST } from "./brand.js";
 import { authPage, faq, features, home, how, layout, legal, messagePage, security, type PageCtx } from "./site.js";
-import type { CodePurpose, ModelConfig, Session, Store, User } from "./store.js";
+import type { AgentProvisioner } from "./provisioner.js";
+import type { AgentRef, CodePurpose, ModelConfig, Session, Store, User } from "./store.js";
 import { CSS, JS } from "./ui.js";
 
 export interface WebDeps {
@@ -19,6 +21,8 @@ export interface WebDeps {
   lookup?: (host: string) => Promise<string[]>;
   now?: () => Date;
   log?: (m: string) => void;
+  /** Creates assistants from the dashboard. Unset: people connect an assistant they run themselves. */
+  provisioner?: AgentProvisioner;
 }
 
 const SESSION_DAYS = 14;
@@ -39,6 +43,16 @@ const FLASH: Record<string, NonNullable<Flash>> = {
   "del-bad": { kind: "err", text: "Check your password and type DELETE to confirm." },
   disconnected: { kind: "ok", text: "Your assistant was disconnected." },
   "no-agent": { kind: "info", text: "Connect your assistant first." },
+  "use-delete": { kind: "info", text: "An assistant started here is removed with Delete assistant, which also erases its data." },
+  "agent-missing": { kind: "err", text: "That assistant was not found." },
+  "agent-switched": { kind: "ok", text: "Now using that assistant." },
+  "agent-deleted": { kind: "ok", text: "The assistant was stopped and its data was deleted." },
+  "agent-remove-failed": { kind: "err", text: "The assistant could not be stopped. Nothing was deleted; try again." },
+  "agent-off": { kind: "err", text: "Creating assistants from the website is not turned on for this site." },
+  "agent-limit": { kind: "err", text: "You have reached the limit of assistants. Delete one first." },
+  "agent-rate": { kind: "err", text: "Too many assistants created recently. Try again later." },
+  "agent-bad-bot": { kind: "err", text: "That does not look like a Telegram bot token (it looks like 123456789:AA...)." },
+  "del-agent": { kind: "err", text: "An assistant could not be reached to erase its data, so your account was kept. Try again, or tick the box to delete the account anyway." },
 };
 
 class RateLimiter {
@@ -103,13 +117,48 @@ export function createWebServer(deps: WebDeps): http.Server {
     return r && now().getTime() - r.at < 300_000 ? r.text : undefined;
   };
   const dummyHash = "scrypt$AAAAAAAAAAAAAAAAAAAAAA==$" + Buffer.alloc(64).toString("base64");
-  const ipOf = (req: http.IncomingMessage) => (config.trustProxy ? String(req.headers["x-forwarded-for"] ?? "").split(",")[0]!.trim() : "") || req.socket.remoteAddress || "?";
+  const isLoopback = (a: string) => a === "127.0.0.1" || a === "::1" || a === "::ffff:127.0.0.1";
+  /**
+   * The visitor's address. Behind a tunnel or reverse proxy every request arrives from the proxy, so the real
+   * address comes from a header, but only a header the proxy itself wrote:
+   *  - auto (default): trusted only when the connection comes from this machine (a tunnel or proxy on localhost);
+   *    someone connecting directly from the internet cannot make us believe a header.
+   *  - cloudflare: the CF-Connecting-IP header.
+   *  - a number of hops N (or 1): the Nth address from the RIGHT of X-Forwarded-For, which the proxies added;
+   *    the left side is whatever the visitor sent and is never used.
+   */
+  const ipOf = (req: http.IncomingMessage) => {
+    const peer = req.socket.remoteAddress || "?";
+    const t = config.trustProxy;
+    const valid = (v: string | undefined) => (v && net.isIP(v) ? v : undefined);
+    const cf = () => valid(String(req.headers["cf-connecting-ip"] ?? "").trim());
+    const xff = (hops: number) => {
+      const parts = String(req.headers["x-forwarded-for"] ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+      return valid(parts[parts.length - hops]);
+    };
+    if (t.mode === "cloudflare") return cf() ?? peer;
+    if (t.mode === "hops") return xff(t.hops) ?? peer;
+    if (t.mode === "auto" && isLoopback(peer)) return cf() ?? xff(1) ?? peer;
+    return peer;
+  };
+  /** Where an assistant is reached now. One this website started may have moved to another port after a restart. */
+  const baseOf = (ref: { id: string; url: string; kind: "local" | "remote" }, userId: string): string => {
+    if (ref.kind === "local" && deps.provisioner && "currentUrl" in deps.provisioner) return ((deps.provisioner as unknown as { currentUrl(u: string, a: string): string | undefined }).currentUrl(userId, ref.id)) ?? ref.url;
+    return ref.url;
+  };
   const hmac = (s: string) => crypto.createHmac("sha256", config.secretKey).update(s).digest("base64url");
 
-  async function issueCode(user: User, purpose: CodePurpose): Promise<void> {
+  /** False when the email could not be sent (the code is kept, so a retry works). */
+  async function issueCode(user: User, purpose: CodePurpose): Promise<boolean> {
     const code = code6();
     await store.putCode({ userId: user.id, purpose, hash: sha256(`${user.id}:${code}`), expiresAt: new Date(now().getTime() + CODE_MINUTES * 60_000).toISOString(), attempts: 0 });
-    await mailer.send(user.email, purpose === "verify" ? `${config.brand}: your verification code` : `${config.brand}: reset your password`, `Your code is ${code}. It expires in ${CODE_MINUTES} minutes. If you did not request it, ignore this email.`);
+    try {
+      await mailer.send(user.email, purpose === "verify" ? `${config.brand}: your verification code` : `${config.brand}: reset your password`, `Your code is ${code}. It expires in ${CODE_MINUTES} minutes. If you did not request it, ignore this email.`);
+      return true;
+    } catch (err) {
+      log(`web: could not send a ${purpose} email: ${(err as Error).message.split("\n")[0]}`);
+      return false;
+    }
   }
 
   async function checkCode(user: User, purpose: CodePurpose, code: string): Promise<"ok" | "bad" | "locked" | "expired"> {
@@ -230,7 +279,7 @@ export function createWebServer(deps: WebDeps): http.Server {
       csrf = token(24);
       cookie("pcsrf", csrf, 3600 * 8);
     }
-    const pageCtx: PageCtx = { brand: config.brand, csrf, signedIn: Boolean(user), path, publicUrl: config.publicUrl };
+    const pageCtx: PageCtx = { brand: config.brand, csrf, signedIn: Boolean(user), path, publicUrl: config.publicUrl, ...(config.contactEmail ? { contact: config.contactEmail } : {}), ...(config.governingLaw ? { governingLaw: config.governingLaw } : {}) };
 
     let form: URLSearchParams | undefined;
     let jsonBody: Record<string, unknown> | undefined;
@@ -305,7 +354,7 @@ export function createWebServer(deps: WebDeps): http.Server {
         target = { id: token(12), email, name, passHash, verified: false, createdAt: now().toISOString() };
         await store.createUser(target);
       }
-      await issueCode(target, "verify");
+      if (!(await issueCode(target, "verify"))) return fail("We could not send the confirmation email right now. Try again in a few minutes.");
       setPending(target);
       return redirect("/verify");
     }
@@ -419,7 +468,7 @@ export function createWebServer(deps: WebDeps): http.Server {
         if (apiKey.length < 8 || apiKey.length > 400) return err("Enter your API key.");
         let baseUrl: string | undefined;
         if (P.needsBaseUrl) {
-          const chk = await checkAgentUrl(baseRaw, config.allowPrivateAgents, deps.lookup);
+          const chk = await checkAgentUrl(baseRaw, config.privateAgentHosts, deps.lookup);
           if (!chk.ok) return err(chk.error ?? "Enter a valid endpoint URL.");
           baseUrl = chk.url;
         }
@@ -453,27 +502,102 @@ export function createWebServer(deps: WebDeps): http.Server {
         return to("/app/model", "model-removed");
       }
 
-      if (method === "GET" && path === "/app/connection") return html(200, shell(ctx, "Connection", "Link the dashboard to your assistant.", connectionPage(ctx, u, flash)));
-      if (method === "POST" && path === "/app/connection") {
-        const page = (fl: Flash, secret?: string, usr: User = u) => shell(ctx, "Connection", "Link the dashboard to your assistant.", connectionPage(ctx, usr, fl, secret, config.publicUrl));
-        const chk = await checkAgentUrl(f("url"), config.allowPrivateAgents, deps.lookup);
-        if (!chk.ok) return html(400, page({ kind: "err", text: chk.error ?? "Check the address." }));
-        const tok = f("token") || agentToken();
-        if (!tok) return html(400, page({ kind: "err", text: "Enter the access token." }));
-        if (!limiter.allow(`cn:${u.id}`, 10, 600_000)) return html(429, page({ kind: "err", text: "Too many attempts. Try again in a few minutes." }));
-        const st = await agent.status(chk.url!, tok);
-        if (!st.reachable) return html(400, page({ kind: "err", text: st.error ?? "The assistant did not answer." }));
-        const changed = chk.url !== u.agentUrl || !u.agentSecretHash;
-        const secret = changed ? token(24) : undefined;
-        await store.updateUser(u.id, { agentUrl: chk.url!, agentTokenSealed: seal(config.secretKey, tok), ...(secret ? { agentSecretHash: sha256(secret) } : {}) });
-        const fresh = (await store.userById(u.id)) ?? u;
+      // ---- assistants: several per person, created here or connected by address
+      const refsOf = (usr: User): AgentRef[] =>
+        usr.agents ?? (usr.agentUrl && usr.agentTokenSealed ? [{ id: "main", name: "My assistant", url: usr.agentUrl, tokenSealed: usr.agentTokenSealed, ...(usr.agentSecretHash ? { secretHash: usr.agentSecretHash } : {}), kind: "remote" as const, createdAt: usr.createdAt }] : []);
+      const view = (usr: User, extra: Partial<ConnectionView> = {}): ConnectionView => ({
+        agents: refsOf(usr).map((r) => ({ id: r.id, name: r.name, kind: r.kind, url: r.url, active: (usr.activeAgentId ?? refsOf(usr)[0]?.id) === r.id })),
+        publicUrl: config.publicUrl,
+        ...extra,
+      });
+      const connCtx: AppCtx = { ...ctx, canCreate: Boolean(deps.provisioner), maxAgents: config.maxAgentsPerUser };
+      const connShell = (usr: User, fl: Flash, extra: Partial<ConnectionView> = {}) => shell(connCtx, "Connection", "Your assistants and how this dashboard reaches them.", connectionPage(connCtx, usr, fl, view(usr, extra)));
+      /** Save the list and mirror the active assistant into the fields the rest of the dashboard reads. */
+      const saveAgents = async (usr: User, agents: AgentRef[], activeId: string | undefined) => {
+        const active = agents.find((r) => r.id === activeId) ?? agents[0];
+        await store.updateUser(usr.id, {
+          agents,
+          activeAgentId: active?.id,
+          agentUrl: active ? baseOf(active, usr.id) : undefined,
+          agentTokenSealed: active?.tokenSealed,
+          agentSecretHash: active?.secretHash,
+        });
+        return (await store.userById(usr.id)) ?? usr;
+      };
+      const pushSavedModel = async (base: string, tok: string) => {
         const m = await store.getModel(u.id);
-        if (m?.enabled) await agent.pushModel(chk.url!, tok, { enabled: true, provider: m.provider, model: m.model, ...(m.baseUrl ? { baseUrl: m.baseUrl } : {}), apiKey: open(config.secretKey, m.keySealed) });
-        return html(200, page({ kind: "ok", text: "Connected. Your assistant answered." }, secret, fresh));
+        if (m?.enabled) await agent.pushModel(base, tok, { enabled: true, provider: m.provider, model: m.model, ...(m.baseUrl ? { baseUrl: m.baseUrl } : {}), apiKey: open(config.secretKey, m.keySealed) });
+      };
+
+      if (method === "GET" && path === "/app/connection") return html(200, connShell(u, flash));
+      if (method === "POST" && path === "/app/connection") {
+        const chk = await checkAgentUrl(f("url"), config.privateAgentHosts, deps.lookup);
+        if (!chk.ok) return html(400, connShell(u, { kind: "err", text: chk.error ?? "Check the address." }));
+        const prior = refsOf(u).find((r) => r.kind === "remote" && chk.url === r.url);
+        const tok = f("token") || (prior ? open(config.secretKey, prior.tokenSealed) : "");
+        if (!tok) return html(400, connShell(u, { kind: "err", text: "Enter the access token." }));
+        if (!limiter.allow(`cn:${u.id}`, 10, 600_000)) return html(429, connShell(u, { kind: "err", text: "Too many attempts. Try again in a few minutes." }));
+        const st = await agent.status(chk.url!, tok);
+        if (!st.reachable) return html(400, connShell(u, { kind: "err", text: st.error ?? "The assistant did not answer." }));
+        const refs = refsOf(u);
+        const same = refs.find((r) => r.kind === "remote" && r.url === chk.url);
+        if (!same && refs.length >= config.maxAgentsPerUser) return html(400, connShell(u, { kind: "err", text: `You can have up to ${config.maxAgentsPerUser} assistants. Remove one first.` }));
+        const secret = same?.secretHash ? undefined : token(24);
+        const ref: AgentRef = { id: same?.id ?? token(6), name: same?.name ?? "My assistant", url: chk.url!, tokenSealed: seal(config.secretKey, tok), ...(secret ? { secretHash: sha256(secret) } : same?.secretHash ? { secretHash: same.secretHash } : {}), kind: "remote", createdAt: same?.createdAt ?? now().toISOString() };
+        const fresh = await saveAgents(u, same ? refs.map((r) => (r.id === ref.id ? ref : r)) : [...refs, ref], ref.id);
+        await pushSavedModel(chk.url!, tok);
+        return html(200, connShell(fresh, { kind: "ok", text: "Connected. Your assistant answered." }, secret ? { newSecret: secret } : {}));
       }
       if (method === "POST" && path === "/app/connection/disconnect") {
-        await store.updateUser(u.id, { agentUrl: undefined, agentTokenSealed: undefined, agentSecretHash: undefined });
+        const active = refsOf(u).find((r) => r.id === (u.activeAgentId ?? refsOf(u)[0]?.id));
+        if (active?.kind === "local") return to("/app/connection", "use-delete");
+        await saveAgents(u, refsOf(u).filter((r) => r !== active), undefined);
         return to("/app/connection", "disconnected");
+      }
+      if (method === "POST" && path === "/app/agents/switch") {
+        const ref = refsOf(u).find((r) => r.id === f("id"));
+        if (!ref) return to("/app/connection", "agent-missing");
+        await saveAgents(u, refsOf(u), ref.id);
+        return to("/app/connection", "agent-switched");
+      }
+      if (method === "POST" && path === "/app/agents/remove") {
+        const refs = refsOf(u);
+        const ref = refs.find((r) => r.id === f("id"));
+        if (!ref) return to("/app/connection", "agent-missing");
+        if (ref.kind === "local") {
+          try {
+            await deps.provisioner?.remove(u.id, ref.id);
+          } catch (err) {
+            log(`web: could not remove assistant ${ref.id}: ${(err as Error).message}`);
+            return to("/app/connection", "agent-remove-failed");
+          }
+        }
+        const rest = refs.filter((r) => r !== ref);
+        await saveAgents(u, rest, u.activeAgentId === ref.id ? undefined : u.activeAgentId);
+        return to("/app/connection", ref.kind === "local" ? "agent-deleted" : "disconnected");
+      }
+      if (method === "POST" && path === "/app/agents/create") {
+        if (!deps.provisioner) return to("/app/connection", "agent-off");
+        const refs = refsOf(u);
+        if (refs.length >= config.maxAgentsPerUser) return to("/app/connection", "agent-limit");
+        if (!limiter.allow(`mk:${u.id}`, 3, 3600_000) || !limiter.allow(`mkip:${ipOf(req)}`, 10, 3600_000)) return to("/app/connection", "agent-rate");
+        const name = f("name").replace(/[\u0000-\u001f]+/g, " ").slice(0, 40) || "My assistant";
+        const tg = f("telegram");
+        if (tg && !/^\d{5,15}:[A-Za-z0-9_-]{30,60}$/.test(tg)) return to("/app/connection", "agent-bad-bot");
+        const id = token(6);
+        const secret = token(24);
+        const m = await store.getModel(u.id);
+        let made;
+        try {
+          made = await deps.provisioner.create({ userId: u.id, agentId: id, name, ownerName: u.name, ...(tg ? { telegramBotToken: tg } : {}), webCallback: { url: config.publicUrl, secret } });
+        } catch (err) {
+          log(`web: could not create an assistant: ${(err as Error).message}`);
+          return html(500, connShell(u, { kind: "err", text: (err as Error).message.slice(0, 300) }));
+        }
+        const ref: AgentRef = { id, name, url: made.url, tokenSealed: seal(config.secretKey, made.token), secretHash: sha256(secret), kind: "local", createdAt: now().toISOString() };
+        const fresh = await saveAgents(u, [...refs, ref], id);
+        if (m?.enabled) await pushSavedModel(made.url, made.token);
+        return html(200, connShell(fresh, { kind: "ok", text: "Your assistant was created." }, { created: { name, telegram: Boolean(tg), ...(made.claimCode ? { claimCode: made.claimCode } : {}) } }));
       }
 
       if (method === "GET" && path === "/app/account") return html(200, shell(ctx, "Account", "Your profile and password.", accountPage(ctx, flash)));
@@ -495,14 +619,34 @@ export function createWebServer(deps: WebDeps): http.Server {
       if (method === "GET" && path === "/app/data") return html(200, shell(ctx, "Data and privacy", "Export or delete what we hold about you.", dataPage(ctx, flash)));
       if (method === "GET" && path === "/app/data/export") {
         const m = await store.getModel(u.id);
-        const out = { exportedAt: now().toISOString(), account: { email: u.email, name: u.name, createdAt: u.createdAt }, assistant: { address: u.agentUrl ?? null }, model: m ? { provider: m.provider, model: m.model, endpoint: m.baseUrl ?? null, enabled: m.enabled, status: m.status, keyEnding: m.keyLast4 } : null };
+        const assistants = [];
+        for (const r of refsOf(u)) {
+          const tok = open(config.secretKey, r.tokenSealed);
+          const got = await agent.exportData(baseOf(r, u.id), tok);
+          assistants.push({ name: r.name, kind: r.kind, address: r.kind === "local" ? null : r.url, ...(got.ok ? { data: got.data } : { error: got.error ?? "Could not be reached." }) });
+        }
+        const out = { exportedAt: now().toISOString(), account: { email: u.email, name: u.name, createdAt: u.createdAt }, model: m ? { provider: m.provider, model: m.model, endpoint: m.baseUrl ?? null, enabled: m.enabled, status: m.status, keyEnding: m.keyLast4 } : null, assistants };
         return send(res, 200, "application/json; charset=utf-8", JSON.stringify(out, null, 2), { "content-disposition": 'attachment; filename="my-data.json"', "cache-control": "no-store" });
       }
       if (method === "POST" && path === "/app/data/delete") {
         if (f("confirm") !== "DELETE" || !limiter.allow(`dl:${u.id}`, 5, 900_000) || !(await verifyPassword(form?.get("password") ?? "", u.passHash))) return to("/app/data", "del-bad");
+        // Erase what each assistant holds first. If one cannot be reached the account is kept, unless the person chooses otherwise.
+        const failed: string[] = [];
+        for (const r of refsOf(u)) {
+          try {
+            if (r.kind === "local") await deps.provisioner?.remove(u.id, r.id);
+            else {
+              const e = await agent.erase(r.url, open(config.secretKey, r.tokenSealed));
+              if (!e.ok) failed.push(r.name);
+            }
+          } catch {
+            failed.push(r.name);
+          }
+        }
+        if (failed.length > 0 && f("force") !== "1") return to("/app/data", "del-agent");
         await store.deleteUser(u.id);
         cookie("sid", "", 0);
-        return html(200, messagePage({ ...pageCtx, signedIn: false }, "Account deleted", "Your account and saved settings were deleted.", { href: "/", label: "Back to home" }));
+        return html(200, messagePage({ ...pageCtx, signedIn: false }, "Account deleted", failed.length ? `Your account was deleted. These assistants could not be reached, so erase their data yourself: ${failed.join(", ")}.` : "Your account was deleted and your assistants erased their data.", { href: "/", label: "Back to home" }));
       }
 
       // sections that show the assistant's own state (read-only), plus actions sent to it as chat commands

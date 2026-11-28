@@ -1,14 +1,14 @@
-import type { RegisteredTool } from "@orion-ai/core";
+import type { RegisteredTool } from "@rafeeq-ai/core";
 
 /** How the server picks a desktop. See docs/ARCHITECTURE.md, "Configuration". */
-export type ComputerMode = "auto" | "desktopd" | "maritime" | "none";
+export type ComputerMode = "auto" | "desktopd" | "maritime" | "local" | "none";
 
 /**
  * A source of computer tools. The server asks for the tools once at boot and registers them
  * in the core ToolRegistry; the backend owns the connection for the life of the process.
  */
 export interface ComputerBackend {
-  kind: "desktopd" | "maritime";
+  kind: "desktopd" | "maritime" | "local";
   /** One line for logs and the system prompt, with no secrets. */
   describe(): string;
   tools(): Promise<RegisteredTool[]>;

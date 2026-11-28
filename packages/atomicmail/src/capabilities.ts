@@ -1,4 +1,4 @@
-import type { Capability } from "@orion-ai/core";
+import type { Capability } from "@rafeeq-ai/core";
 
 /**
  * The hosted Atomic Mail tools this package registers, and the capability each call needs.

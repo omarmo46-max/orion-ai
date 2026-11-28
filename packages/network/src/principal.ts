@@ -1,6 +1,6 @@
-import type { Contact, ContactStore, Tier } from "@orion-ai/core";
+import type { Contact, ContactStore, Tier } from "@rafeeq-ai/core";
 
-/** Inkbox handles arrive as `@maria-orion`, `maria-orion` or mixed case. Compare in one form. */
+/** Inkbox handles arrive as `@maria-rafeeq`, `maria-rafeeq` or mixed case. Compare in one form. */
 export function normalizeAgentHandle(handle: string): string {
   return handle.trim().replace(/^@+/, "").toLowerCase();
 }

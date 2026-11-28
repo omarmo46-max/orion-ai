@@ -18,14 +18,14 @@ import type { Outbox } from "./runtime.js";
 import type { Scheduler } from "./scheduler.js";
 import { SPEND_CAPABILITIES } from "./policy.js";
 import { defineTool, textResult, type RegisteredTool, type ToolContext, type ToolResultLike } from "./tools.js";
-import type { Approval, AuditKind, OrionConfig } from "./types.js";
+import type { Approval, AuditKind, RafeeqConfig } from "./types.js";
 
 export interface CoreToolDeps {
   memory: MemoryStore;
   scheduler: Scheduler;
   approvals: ApprovalStore;
   audit: AuditLog;
-  config: OrionConfig;
+  config: RafeeqConfig;
   outbox: Outbox;
   fetchImpl?: typeof fetch;
   /** DNS lookup used to vet web_fetch targets; tests inject a stub. */
@@ -360,7 +360,7 @@ type FetchPublicResult = { ok: true; res: Response; target: URL; hops: string[] 
  */
 export async function fetchPublic(doFetch: typeof fetch, url: string, opts: FetchPublicOptions = {}): Promise<FetchPublicResult> {
   const headers = opts.headers ?? {
-    "user-agent": "orion-ai/0.1 (+https://github.com/omarmo46-max/orion-ai)",
+    "user-agent": "rafeeq-ai/0.1 (+https://github.com/omarmo46-max/orion-ai)",
     accept: "text/html,application/xhtml+xml,text/plain,application/json;q=0.9,*/*;q=0.5",
   };
   const hops: string[] = [];
@@ -464,7 +464,7 @@ async function braveSearch(doFetch: typeof fetch, key: string, query: string, si
 
 export const YOU_KEYED_URL = "https://ydc-index.io/v1/search";
 export const YOU_KEYLESS_URL = "https://api.you.com/v1/agents/search";
-const YOU_USER_AGENT = "youdotcom-integration/orion-ai";
+const YOU_USER_AGENT = "youdotcom-integration/rafeeq-ai";
 /** Longest Retry-After we wait out inside one tool call; anything longer fails with the wait in the message. */
 const YOU_MAX_RETRY_AFTER_S = 10;
 
@@ -518,7 +518,7 @@ async function duckDuckGoSearch(doFetch: typeof fetch, query: string, signal?: A
   url.searchParams.set("q", query);
   const res = await doFetch(url.toString(), {
     signal: signal ?? AbortSignal.timeout(FETCH_TIMEOUT_MS),
-    headers: { "user-agent": "Mozilla/5.0 (compatible; orion-ai/0.1)", accept: "text/html" },
+    headers: { "user-agent": "Mozilla/5.0 (compatible; rafeeq-ai/0.1)", accept: "text/html" },
   });
   if (!res.ok) throw new Error(`DuckDuckGo search failed: HTTP ${res.status}`);
   return parseDuckDuckGoHtml(await res.text()).slice(0, SEARCH_RESULTS);

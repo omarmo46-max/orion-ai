@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createModels, fauxProvider } from "@earendil-works/pi-ai";
 import type { StreamFn } from "@earendil-works/pi-agent-core";
-import type { OutboundMessage, Outbox, Principal } from "@orion-ai/core";
+import type { OutboundMessage, Outbox, Principal } from "@rafeeq-ai/core";
 import { boot } from "../src/boot.js";
 
 const KEY = "am_test_key_0123456789";
@@ -61,18 +61,18 @@ afterEach(() => {
 });
 
 async function bootWith(extra: NodeJS.ProcessEnv, fetchImpl: typeof fetch) {
-  const dataDir = mkdtempSync(join(tmpdir(), "orion-boot-"));
+  const dataDir = mkdtempSync(join(tmpdir(), "rafeeq-boot-"));
   dirs.push(dataDir);
   const env: NodeJS.ProcessEnv = {
-    ORION_DATA_DIR: dataDir,
-    ORION_OWNER_NAME: "Test Owner",
-    ORION_OWNER_PHONE: "+15550001111",
-    ORION_OWNER_EMAIL: "owner@example.com",
-    ORION_OWNER_TIMEZONE: "America/New_York",
-    ORION_AGENT_NAME: "Test",
-    ORION_MODEL: "faux/faux-1",
-    ORION_COMPUTER: "none",
-    ORION_SKILLS_DIR: join(dataDir, "no-skills"),
+    RAFEEQ_DATA_DIR: dataDir,
+    RAFEEQ_OWNER_NAME: "Test Owner",
+    RAFEEQ_OWNER_PHONE: "+15550001111",
+    RAFEEQ_OWNER_EMAIL: "owner@example.com",
+    RAFEEQ_OWNER_TIMEZONE: "America/New_York",
+    RAFEEQ_AGENT_NAME: "Test",
+    RAFEEQ_MODEL: "faux/faux-1",
+    RAFEEQ_COMPUTER: "none",
+    RAFEEQ_SKILLS_DIR: join(dataDir, "no-skills"),
     ...extra,
   };
   const faux = fauxProvider({ provider: "faux", models: [{ id: "faux-1" }] });

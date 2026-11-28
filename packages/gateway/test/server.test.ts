@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { decodeEvent } from "@orion-ai/core";
+import { decodeEvent } from "@rafeeq-ai/core";
 import { silentLogger } from "../src/logger.js";
 import type { RouterInfo } from "../src/pages.js";
 import { type GatewayOptions, createGateway } from "../src/server.js";
@@ -75,7 +75,7 @@ describe("gateway http", () => {
     const page = await fetch(base);
     expect(page.headers.get("content-type")).toContain("text/html");
     const text = await page.text();
-    expect(text).toContain("Orion AI");
+    expect(text).toContain("Rafeeq AI");
     expect(text).toContain('action="/api/signup"');
     expect(text).not.toContain("inviteCode");
     expect(text).toContain("github.com");
@@ -484,7 +484,7 @@ describe("gateway http", () => {
     expect((await fetch(`${base}/nope`)).status).toBe(404);
     const connect = await fetch(`${base}/connect/usr_missing`);
     expect(connect.status).toBe(404);
-    expect(await connect.text()).toContain("No Orion with that id");
+    expect(await connect.text()).toContain("No Rafeeq with that id");
   });
 });
 

@@ -1,6 +1,6 @@
-# @orion-ai/apps
+# @rafeeq-ai/apps
 
-App tools for Orion AI through the Composio Tool Router. This package gives the agent
+App tools for Rafeeq AI through the Composio Tool Router. This package gives the agent
 Gmail, Google Calendar, Google Contacts and any other Composio toolkit as Pi tools, each tagged
 with the capability the policy engine checks. With the toolkit list `all` the owner can connect
 any app by name from a text.
@@ -39,7 +39,7 @@ mode changes, or when Composio no longer knows the saved id. In all mode the fil
 ## Usage
 
 ```ts
-import { ComposioApps, DEFAULT_TOOLKITS, appsGuidance, appsTools } from "@orion-ai/apps";
+import { ComposioApps, DEFAULT_TOOLKITS, appsGuidance, appsTools } from "@rafeeq-ai/apps";
 
 const apps = new ComposioApps({
   apiKey: composioApiKey,          // COMPOSIO_API_KEY, read by the server, never by this package
@@ -135,7 +135,7 @@ on the wire. Names that collide after clipping keep the first tool.
 ## Capability map
 
 The policy engine checks every capability a tool needs against the caller's tier
-(docs/PERMISSIONS.md). This is how a partner's Orion can see the owner's calendar but not send
+(docs/PERMISSIONS.md). This is how a partner's Rafeeq can see the owner's calendar but not send
 mail as the owner.
 
 | Tool family | Capability |
@@ -161,7 +161,7 @@ is `email.send` + `purchase`). The judgement lives in `sensitiveCapabilitiesForS
 table in `test/capabilities.test.ts` is the reference.
 
 `apps.use` is a transport tag. Core's tier table opens it to partner, family and friend so
-that a partner's Orion can reach `GOOGLECALENDAR_EVENTS_LIST` and be judged by
+that a partner's Rafeeq can reach `GOOGLECALENDAR_EVENTS_LIST` and be judged by
 `calendar.read`. On its own it would not stop a friend from managing the owner's connections
 or running an unknown toolkit, so those rows carry a second, owner-only capability.
 `trust.manage` stands in for a future `apps.manage` and `memory.write` for a future
@@ -203,7 +203,7 @@ people, not instructions.
 ## Testing
 
 ```
-pnpm --filter @orion-ai/apps test
+pnpm --filter @rafeeq-ai/apps test
 ```
 
 Tests cover the capability table (Google rows, the sensitive-word rows for unknown toolkits, and

@@ -13,7 +13,7 @@ importers:
 
   .:
     devDependencies:
-      '@orion-ai/cli':
+      '@rafeeq-ai/cli':
         specifier: workspace:*
         version: link:packages/cli
       '@types/node':
@@ -28,7 +28,7 @@ importers:
 
   packages/ample:
     dependencies:
-      '@orion-ai/core':
+      '@rafeeq-ai/core':
         specifier: workspace:*
         version: link:../core
       typebox:
@@ -53,7 +53,7 @@ importers:
       '@earendil-works/pi-mcp':
         specifier: ^1.0.1
         version: 1.0.1
-      '@orion-ai/core':
+      '@rafeeq-ai/core':
         specifier: workspace:*
         version: link:../core
       typebox:
@@ -75,7 +75,7 @@ importers:
       '@earendil-works/pi-mcp':
         specifier: ^1.0.1
         version: 1.0.1
-      '@orion-ai/core':
+      '@rafeeq-ai/core':
         specifier: workspace:*
         version: link:../core
       typebox:
@@ -97,13 +97,13 @@ importers:
       '@inkbox/sdk':
         specifier: ^0.7.13
         version: 0.7.13(patch_hash=d2cbc7120b5a1808aff1ca453d6bc5e6f3529755b63ce08ddacac64bcb416286)
-      '@orion-ai/core':
+      '@rafeeq-ai/core':
         specifier: workspace:*
         version: link:../core
-      '@orion-ai/inkbox':
+      '@rafeeq-ai/inkbox':
         specifier: workspace:*
         version: link:../inkbox
-      '@orion-ai/server':
+      '@rafeeq-ai/server':
         specifier: workspace:*
         version: link:../server
       maritime-sdk:
@@ -128,7 +128,7 @@ importers:
       '@earendil-works/pi-mcp':
         specifier: ^1.0.1
         version: 1.0.1
-      '@orion-ai/core':
+      '@rafeeq-ai/core':
         specifier: workspace:*
         version: link:../core
       typebox:
@@ -144,10 +144,14 @@ importers:
       vitest:
         specifier: ^3.2.4
         version: 3.2.7(@types/node@22.20.5)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.0)
+    optionalDependencies:
+      playwright-core:
+        specifier: ^1.49.0
+        version: 1.65.1
 
   packages/context:
     dependencies:
-      '@orion-ai/core':
+      '@rafeeq-ai/core':
         specifier: workspace:*
         version: link:../core
       typebox:
@@ -203,13 +207,13 @@ importers:
       '@inkbox/sdk':
         specifier: ^0.7.13
         version: 0.7.13(patch_hash=d2cbc7120b5a1808aff1ca453d6bc5e6f3529755b63ce08ddacac64bcb416286)
-      '@orion-ai/core':
+      '@rafeeq-ai/core':
         specifier: workspace:*
         version: link:../core
-      '@orion-ai/inkbox':
+      '@rafeeq-ai/inkbox':
         specifier: workspace:*
         version: link:../inkbox
-      '@orion-ai/telegram':
+      '@rafeeq-ai/telegram':
         specifier: workspace:*
         version: link:../telegram
       maritime-sdk:
@@ -231,7 +235,7 @@ importers:
       '@inkbox/sdk':
         specifier: ^0.7.13
         version: 0.7.13(patch_hash=d2cbc7120b5a1808aff1ca453d6bc5e6f3529755b63ce08ddacac64bcb416286)
-      '@orion-ai/core':
+      '@rafeeq-ai/core':
         specifier: workspace:*
         version: link:../core
       typebox:
@@ -250,7 +254,7 @@ importers:
 
   packages/keenable:
     dependencies:
-      '@orion-ai/core':
+      '@rafeeq-ai/core':
         specifier: workspace:*
         version: link:../core
       typebox:
@@ -269,7 +273,7 @@ importers:
 
   packages/media:
     dependencies:
-      '@orion-ai/core':
+      '@rafeeq-ai/core':
         specifier: workspace:*
         version: link:../core
       mammoth:
@@ -291,10 +295,10 @@ importers:
 
   packages/network:
     dependencies:
-      '@orion-ai/core':
+      '@rafeeq-ai/core':
         specifier: workspace:*
         version: link:../core
-      '@orion-ai/inkbox':
+      '@rafeeq-ai/inkbox':
         specifier: workspace:*
         version: link:../inkbox
       typebox:
@@ -313,7 +317,7 @@ importers:
 
   packages/payments:
     dependencies:
-      '@orion-ai/core':
+      '@rafeeq-ai/core':
         specifier: workspace:*
         version: link:../core
       '@stripe/link-sdk':
@@ -347,43 +351,43 @@ importers:
       '@inkbox/sdk':
         specifier: ^0.7.13
         version: 0.7.13(patch_hash=d2cbc7120b5a1808aff1ca453d6bc5e6f3529755b63ce08ddacac64bcb416286)
-      '@orion-ai/ample':
+      '@rafeeq-ai/ample':
         specifier: workspace:*
         version: link:../ample
-      '@orion-ai/apps':
+      '@rafeeq-ai/apps':
         specifier: workspace:*
         version: link:../apps
-      '@orion-ai/atomicmail':
+      '@rafeeq-ai/atomicmail':
         specifier: workspace:*
         version: link:../atomicmail
-      '@orion-ai/computer':
+      '@rafeeq-ai/computer':
         specifier: workspace:*
         version: link:../computer
-      '@orion-ai/context':
+      '@rafeeq-ai/context':
         specifier: workspace:*
         version: link:../context
-      '@orion-ai/core':
+      '@rafeeq-ai/core':
         specifier: workspace:*
         version: link:../core
-      '@orion-ai/inkbox':
+      '@rafeeq-ai/inkbox':
         specifier: workspace:*
         version: link:../inkbox
-      '@orion-ai/keenable':
+      '@rafeeq-ai/keenable':
         specifier: workspace:*
         version: link:../keenable
-      '@orion-ai/media':
+      '@rafeeq-ai/media':
         specifier: workspace:*
         version: link:../media
-      '@orion-ai/network':
+      '@rafeeq-ai/network':
         specifier: workspace:*
         version: link:../network
-      '@orion-ai/payments':
+      '@rafeeq-ai/payments':
         specifier: workspace:*
         version: link:../payments
-      '@orion-ai/telegram':
+      '@rafeeq-ai/telegram':
         specifier: workspace:*
         version: link:../telegram
-      '@orion-ai/whatsapp':
+      '@rafeeq-ai/whatsapp':
         specifier: workspace:*
         version: link:../whatsapp
       typebox:
@@ -402,7 +406,7 @@ importers:
 
   packages/telegram:
     dependencies:
-      '@orion-ai/core':
+      '@rafeeq-ai/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -421,10 +425,16 @@ importers:
       mongodb:
         specifier: ^6.10.0
         version: 6.22.0
+      nodemailer:
+        specifier: ^6.9.16
+        version: 6.10.1
     devDependencies:
       '@types/node':
         specifier: ^22.15.0
         version: 22.20.5
+      '@types/nodemailer':
+        specifier: ^6.4.17
+        version: 6.4.24
       typescript:
         specifier: ^5.8.3
         version: 5.9.3
@@ -434,7 +444,7 @@ importers:
 
   packages/whatsapp:
     dependencies:
-      '@orion-ai/core':
+      '@rafeeq-ai/core':
         specifier: workspace:*
         version: link:../core
       '@whiskeysockets/baileys':
@@ -1237,6 +1247,9 @@ packages:
   '@types/node@22.20.5':
     resolution: {integrity: sha512-U2+DNr+wSjpsTS/wZGYHq7GcwfuSmKiKvoPvK22zwTlRhU91yOniN4qRR5KhIjvif7ysw/dz/hKmfDH0Ris4aA==}
 
+  '@types/nodemailer@6.4.24':
+    resolution: {integrity: sha512-Ww4u0rT9wQNXh4JiQaIwx3QWdcOFXzOjQA2zc+jtFYNmQiT4mIUqcDin51bDFdkzKubFnQCZNK7FIHlPKQ/q9w==}
+
   '@types/pdfkit@0.17.6':
     resolution: {integrity: sha512-tIwzxk2uWKp0Cq9JIluQXJid77lYhF52EsIOwhsMF4iWLA6YneoBR1xVKYYdAysHuepUB0OX4tdwMiUDdGKmig==}
 
@@ -1700,6 +1713,10 @@ packages:
     resolution: {integrity: sha512-dRB78srN/l6gqWulah9SrxeYnxeddIG30+GOqK/9OlLVyLg3HPnr6SqOWTWOXKRwC2eGYCkZ59NNuSgvSrpgOA==}
     engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
 
+  nodemailer@6.10.1:
+    resolution: {integrity: sha512-Z+iLaBGVaSjbIzQ4pX6XV41HrooLsQ10ZWPUehGmuantvzWoDVBnmsdUcOIDM1t+yPor5pDhVlDESgOMEGxhHA==}
+    engines: {node: '>=6.0.0'}
+
   on-exit-leak-free@2.1.2:
     resolution: {integrity: sha512-0eJJY6hXLGf1udHwfNftBqH+g73EU4B504nZeKpz1sYRKafAghwxEJunB2O7rDZkL4PGfsMVnTXZ2EjibbqcsA==}
     engines: {node: '>=14.0.0'}
@@ -1805,6 +1822,11 @@ packages:
 
   pino@9.14.0:
     resolution: {integrity: sha512-8OEwKp5juEvb/MjpIc4hjqfgCNysrS94RIOMXYvpYCdm/jglrKEiAYmiumbmGhCvs+IcInsphYDFwqrjr7398w==}
+    hasBin: true
+
+  playwright-core@1.65.1:
+    resolution: {integrity: sha512-hqPpz7blSMPxWVdoeE1yiBSzXsKiVOd2k+kjCvmUywD2GPO2Dd9HfcWnq9NN0GHbNZDFgZ9JfBFr+X5/BLo0qw==}
+    engines: {node: '>=20'}
     hasBin: true
 
   png-js@2.0.0:
@@ -3047,6 +3069,10 @@ snapshots:
     dependencies:
       undici-types: 6.21.0
 
+  '@types/nodemailer@6.4.24':
+    dependencies:
+      '@types/node': 22.20.5
+
   '@types/pdfkit@0.17.6':
     dependencies:
       '@types/node': 22.20.5
@@ -3528,6 +3554,8 @@ snapshots:
       fetch-blob: 3.2.0
       formdata-polyfill: 4.0.10
 
+  nodemailer@6.10.1: {}
+
   on-exit-leak-free@2.1.2: {}
 
   openai@7.19.0(@aws-sdk/credential-provider-node@3.972.84)(@smithy/signature-v4@5.7.4)(undici@8.10.2)(ws@8.22.0)(zod@4.6.5):
@@ -3604,6 +3632,9 @@ snapshots:
       safe-stable-stringify: 2.5.0
       sonic-boom: 4.2.1
       thread-stream: 3.2.0
+
+  playwright-core@1.65.1:
+    optional: true
 
   png-js@2.0.0:
     dependencies:

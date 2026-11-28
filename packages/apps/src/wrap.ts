@@ -1,4 +1,4 @@
-import type { Capability, RegisteredTool, ToolContext, ToolMeta, ToolResultLike, ToolSpec } from "@orion-ai/core";
+import type { Capability, RegisteredTool, ToolContext, ToolMeta, ToolResultLike, ToolSpec } from "@rafeeq-ai/core";
 import { toLlmContent, type CallToolResult, type Tool as McpTool } from "@earendil-works/pi-mcp";
 import { Type, type TSchema } from "typebox";
 import { capabilitiesForSlug } from "./capabilities.js";
@@ -51,7 +51,7 @@ export function metaFor(slug: string, capabilities: Capability[] = capabilitiesF
 const MULTI_EXECUTE_NOTE =
   " Runs several Composio tools in one call, so the policy guard cannot check them one by one. Prefer the direct app_ tools.";
 
-/** Wrap one MCP tool as an Orion AI RegisteredTool. */
+/** Wrap one MCP tool as an Rafeeq AI RegisteredTool. */
 export function wrapMcpTool(source: McpToolSource, tool: McpTool): RegisteredTool {
   const slug = tool.name;
   const upper = slug.toUpperCase();

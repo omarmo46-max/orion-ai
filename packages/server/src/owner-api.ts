@@ -6,11 +6,11 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import type { ApprovalStore, AuditLog, ContactStore, OrionConfig, MemoryStore, Scheduler } from "@orion-ai/core";
-import { readMandate } from "@orion-ai/inkbox";
+import type { ApprovalStore, AuditLog, ContactStore, RafeeqConfig, MemoryStore, Scheduler } from "@rafeeq-ai/core";
+import { readMandate } from "@rafeeq-ai/inkbox";
 
 export interface OwnerApiDeps {
-  config: OrionConfig;
+  config: RafeeqConfig;
   env: NodeJS.ProcessEnv;
   state: { readJson<T>(name: string, fallback: T): T; path(...p: string[]): string };
   contacts: ContactStore;
@@ -60,6 +60,58 @@ function skills(dir: string | undefined): Array<{ name: string; description: str
 
 export interface OwnerApi {
   handle(resource: string, query: URLSearchParams): Promise<{ status: number; body: unknown }>;
+  /**
+   * Wipe everything this agent stores about its owner: memory, journal, conversations, files, contacts,
+   * schedules, keys and the audit log, and the owner's details in config.json. The only write the owner API has;
+   * it needs the exact confirmation text and the owner token.
+   */
+  erase(confirm: unknown): { status: number; body: unknown };
+}
+
+export const ERASE_CONFIRMATION = "ERASE-ALL-MY-DATA";
+
+/** Folders whose files are listed by name and size in an export, never read out (keys, vault, secrets). */
+const SENSITIVE_TOP = new Set(["secrets", "keys", "vault", "vault.json"]);
+const EXPORT_TEXT_CAP = 2_000_000;
+
+function inventory(root: string): Array<{ path: string; bytes: number }> {
+  const out: Array<{ path: string; bytes: number }> = [];
+  const walk = (dir: string, rel: string, depth: number) => {
+    if (depth > 4 || out.length >= 2000) return;
+    let entries: fs.Dirent[];
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const e of entries) {
+      const r = rel ? `${rel}/${e.name}` : e.name;
+      if (e.isSymbolicLink()) continue;
+      if (e.isDirectory()) walk(path.join(dir, e.name), r, depth + 1);
+      else {
+        try {
+          out.push({ path: r, bytes: fs.statSync(path.join(dir, e.name)).size });
+        } catch {}
+      }
+    }
+  };
+  walk(root, "", 0);
+  return out;
+}
+
+function readJournals(root: string): Array<{ file: string; text: string }> {
+  const dir = path.join(root, "memory", "journal");
+  const out: Array<{ file: string; text: string }> = [];
+  let used = 0;
+  try {
+    for (const f of fs.readdirSync(dir).filter((n) => n.endsWith(".md")).sort()) {
+      const text = fs.readFileSync(path.join(dir, f), "utf8");
+      used += text.length;
+      if (used > EXPORT_TEXT_CAP) break;
+      out.push({ file: f, text });
+    }
+  } catch {}
+  return out;
 }
 
 export function createOwnerApi(d: OwnerApiDeps): OwnerApi {
@@ -84,9 +136,39 @@ export function createOwnerApi(d: OwnerApiDeps): OwnerApi {
   const schedules = () => d.scheduler.list().map((s) => { const r = s as unknown as Record<string, unknown>; return { id: r.id, name: clip(r.name ?? r.id, 120), cron: r.cron ?? null, tz: r.tz ?? null, nextRunAt: r.nextRunAt ?? null, lastRunAt: r.lastRunAt ?? null, system: Boolean(r.system), prompt: clip(r.prompt, 240) }; });
 
   return {
+    erase(confirm) {
+      if (confirm !== ERASE_CONFIRMATION) return { status: 400, body: { error: `send {"confirm":"${ERASE_CONFIRMATION}"}` } };
+      const root = d.state.path();
+      const removed: string[] = [];
+      let entries: string[] = [];
+      try {
+        entries = fs.readdirSync(root);
+      } catch {}
+      for (const name of entries) {
+        try {
+          fs.rmSync(path.join(root, name), { recursive: true, force: true });
+          removed.push(name);
+        } catch {}
+      }
+      return { status: 200, body: { erased: true, removed: removed.length, note: "Stored files are gone. Restart the assistant so nothing it still holds in memory is written back." } };
+    },
     async handle(resource, query) {
       const ok = (body: unknown) => ({ status: 200, body });
       switch (resource) {
+        case "export": {
+          const root = d.state.path();
+          const files = inventory(root);
+          return ok({
+            exportedAt: new Date().toISOString(),
+            agent: { name: d.config.agent.name },
+            owner: { name: d.config.owner.name, timezone: d.config.owner.timezone, language: (d.config.owner as { language?: string }).language ?? null, phones: d.config.owner.phones, emails: d.config.owner.emails },
+            memory: { durable: d.memory.readDurable(), preferences: d.memory.preferencesDigest(), journal: readJournals(root) },
+            contacts: d.contacts.all().map((c) => ({ id: c.id, name: c.name, tier: c.tier, phones: c.phones, emails: c.emails, agentHandle: c.agentHandle ?? null, notes: c.notes ?? "", updatedAt: c.updatedAt })),
+            schedules: schedules(),
+            // Names and sizes only: keys, vault and secrets are never read out.
+            files: files.map((f) => ({ path: f.path, bytes: f.bytes, ...(SENSITIVE_TOP.has(f.path.split("/")[0] ?? "") ? { content: "withheld (secret)" } : {}) })),
+          });
+        }
         case "overview": {
           const chain = d.audit.verify();
           return ok({ agent: d.config.agent.name, owner: d.config.owner.name, timezone: d.config.owner.timezone, people: d.contacts.all().length, pendingApprovals: d.approvals.pending().length, schedules: d.scheduler.list().length, skills: skills(d.skillsDir).length, auditChainOk: chain.ok, customModel: d.customModel?.publicStatus() ?? null });

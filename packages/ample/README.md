@@ -1,11 +1,11 @@
-# @orion-ai/ample
+# @rafeeq-ai/ample
 
-Web app deploys for Orion AI through [Ample](https://ample.computer):
+Web app deploys for Rafeeq AI through [Ample](https://ample.computer):
 `ample_deploy`, `ample_logs`, `ample_apps` and `ample_app_delete`. See
 [docs/AMPLE.md](../../docs/AMPLE.md).
 
 ```ts
-import { ampleTools } from "@orion-ai/ample";
+import { ampleTools } from "@rafeeq-ai/ample";
 
 registry.registerMany(
   ampleTools({

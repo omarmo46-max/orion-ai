@@ -10,9 +10,9 @@ import { join } from "node:path";
 import type { AddressInfo } from "node:net";
 import { createModels, fauxAssistantMessage, fauxProvider, fauxToolCall } from "@earendil-works/pi-ai";
 import type { StreamFn } from "@earendil-works/pi-agent-core";
-import { AuditLog, encodeEvent } from "@orion-ai/core";
-import type { OutboundMessage, Outbox, Principal } from "@orion-ai/core";
-import { encodeOip } from "@orion-ai/network";
+import { AuditLog, encodeEvent } from "@rafeeq-ai/core";
+import type { OutboundMessage, Outbox, Principal } from "@rafeeq-ai/core";
+import { encodeOip } from "@rafeeq-ai/network";
 import { boot } from "./boot.js";
 import { closeInkboxInbox, createHttpServer } from "./http.js";
 
@@ -40,17 +40,17 @@ function check(cond: unknown, what: string): void {
 }
 
 async function main(): Promise<void> {
-  const dataDir = mkdtempSync(join(tmpdir(), "orion-smoke-"));
+  const dataDir = mkdtempSync(join(tmpdir(), "rafeeq-smoke-"));
   const env: NodeJS.ProcessEnv = {
-    ORION_DATA_DIR: dataDir,
-    ORION_OWNER_NAME: "Smoke Owner",
-    ORION_OWNER_PHONE: OWNER_PHONE,
-    ORION_OWNER_EMAIL: "owner@example.com",
-    ORION_OWNER_TIMEZONE: "America/New_York",
-    ORION_AGENT_NAME: "Smoke",
-    ORION_MODEL: "faux/faux-1",
-    ORION_COMPUTER: "none",
-    ORION_SKILLS_DIR: join(dataDir, "no-skills"),
+    RAFEEQ_DATA_DIR: dataDir,
+    RAFEEQ_OWNER_NAME: "Smoke Owner",
+    RAFEEQ_OWNER_PHONE: OWNER_PHONE,
+    RAFEEQ_OWNER_EMAIL: "owner@example.com",
+    RAFEEQ_OWNER_TIMEZONE: "America/New_York",
+    RAFEEQ_AGENT_NAME: "Smoke",
+    RAFEEQ_MODEL: "faux/faux-1",
+    RAFEEQ_COMPUTER: "none",
+    RAFEEQ_SKILLS_DIR: join(dataDir, "no-skills"),
   };
 
   const faux = fauxProvider({ provider: "faux", models: [{ id: "faux-1" }] });

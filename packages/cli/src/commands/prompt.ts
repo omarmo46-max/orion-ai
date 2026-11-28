@@ -1,5 +1,5 @@
 /**
- * `orion prompt`: print the system prompt the owner conversation would get right
+ * `rafeeq prompt`: print the system prompt the owner conversation would get right
  * now, built from the local data dir (config, PERSONA.md, AGENTS.md, memory, policy,
  * pending approvals, skills). No server, no model, no key needed. Tool groups and the
  * computer or apps guidance depend on what boots, so this is the owner's view of the
@@ -18,7 +18,7 @@ import {
   type Channel,
   type PromptInput,
   type PromptLayer,
-} from "@orion-ai/core";
+} from "@rafeeq-ai/core";
 import { flag, parse, str, type OptionSpec } from "../args.js";
 import { table } from "../ansi.js";
 import type { CliContext } from "../context.js";
@@ -40,7 +40,7 @@ export const SAMPLE_OWNER_TOOL_GROUPS = ["owner", "memory", "schedule", "web", "
 export type SkillsLoader = (env: NodeJS.ProcessEnv) => Promise<string | undefined>;
 
 async function defaultSkillsLoader(env: NodeJS.ProcessEnv): Promise<string | undefined> {
-  const server = await import("@orion-ai/server");
+  const server = await import("@rafeeq-ai/server");
   // resolveSkillsDir expects a module at <package>/{src,dist}/x.js and looks for
   // <repo>/skills three levels up. This file is one level deeper, so hand it the parent.
   const dir = server.resolveSkillsDir({ env, packageUrl: new URL("..", import.meta.url).href });
@@ -101,7 +101,7 @@ export async function runPrompt(ctx: CliContext, argv: string[]): Promise<number
     ctx.print(ctx.c.bold(`System prompt layers for ${input.config.owner.name} on ${input.channel} (data: ${ctx.dataDir})`));
     ctx.print(renderLayerTable(layers));
     ctx.print();
-    ctx.print(ctx.c.dim("orion prompt prints the full text; docs/CUSTOMIZE.md explains how to change each layer."));
+    ctx.print(ctx.c.dim("rafeeq prompt prints the full text; docs/CUSTOMIZE.md explains how to change each layer."));
     return 0;
   }
   ctx.print(layers.map((l) => l.text).join("\n\n"));

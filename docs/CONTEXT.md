@@ -11,10 +11,10 @@ starting or deploying the agent:
 
 ```bash
 export CONTEXT_DEV_API_KEY=ctxt_secret_...
-pnpm orion dev
+pnpm rafeeq dev
 ```
 
-`orion deploy` forwards the key to Maritime as an encrypted secret. The
+`rafeeq deploy` forwards the key to Maritime as an encrypted secret. The
 gateway also forwards its `CONTEXT_DEV_API_KEY` to each agent it provisions.
 
 ## How the agent uses it

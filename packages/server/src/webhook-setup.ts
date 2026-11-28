@@ -7,8 +7,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { Inkbox } from "@inkbox/sdk";
-import type { StateDir } from "@orion-ai/core";
-import { DEFAULT_WEBHOOK_EVENTS, InkboxProvisioner } from "@orion-ai/inkbox";
+import type { StateDir } from "@rafeeq-ai/core";
+import { DEFAULT_WEBHOOK_EVENTS, InkboxProvisioner } from "@rafeeq-ai/inkbox";
 
 export interface WebhookSecrets {
   identityId?: string;

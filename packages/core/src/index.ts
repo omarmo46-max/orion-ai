@@ -45,3 +45,5 @@ export * from "./onepassword.js";
 export * from "./secrets-broker.js";
 export * from "./security.js";
 export * from "./security-tools.js";
+
+export { classifyModelError, scrubSecrets, type ModelErrorInfo, type ModelErrorKind } from "./model-errors.js";

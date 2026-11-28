@@ -1,5 +1,5 @@
 /**
- * Shared types for Orion AI. Every package builds against these.
+ * Shared types for Rafeeq AI. Every package builds against these.
  * Keep this file dependency-free (no runtime imports).
  */
 
@@ -197,7 +197,7 @@ export interface OutboundMessage {
 }
 
 /** The envelope the gateway wraps Inkbox events in when relaying through Maritime /chat. */
-export const EVENT_ENVELOPE_PREFIX = "@@orion-event@@";
+export const EVENT_ENVELOPE_PREFIX = "@@rafeeq-event@@";
 
 // ---------------------------------------------------------------------------
 // Scheduling
@@ -314,12 +314,12 @@ export interface TriggersConfig {
   maxPerRun: number;
 }
 
-export interface OrionConfig {
+export interface RafeeqConfig {
   version: 1;
   owner: OwnerProfile;
   agent: { name: string; handle?: string; persona?: string; /** Inkbox Voice AI voice id for phone calls. INKBOX_VOICE overrides it. */ voice?: string };
   model: { primary: string; fallback?: string; cheap?: string; thinking?: "off" | "minimal" | "low" | "medium" | "high" };
-  computer: { mode: "auto" | "desktopd" | "maritime" | "none"; desktopdUrl?: string; maritimeMcpUrl?: string };
+  computer: { mode: "auto" | "desktopd" | "maritime" | "local" | "none"; desktopdUrl?: string; maritimeMcpUrl?: string };
   apps: { enabled: boolean; toolkits: string[] };
   /** Groups the owner allowed the agent to answer in. Anything else stays silent. */
   groups?: { allow: AllowedGroup[] };
