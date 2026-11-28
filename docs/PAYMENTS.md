@@ -1,6 +1,6 @@
 # Payments with Stripe Link Agent Wallet
 
-Rafeeq AI pays for things with one-time cards from the owner's Stripe Link
+Orion AI pays for things with one-time cards from the owner's Stripe Link
 wallet. This page explains why Link is the right rail, how to register the OAuth
 client, which variables to set, what the owner sees, what the agent does with the
 card, how the spend policy fits in, what is not supported, and how to test.
@@ -70,7 +70,7 @@ and Stripe reviews applications on a rolling basis, every 3 to 5 days as of Octo
 3. Page two is the OAuth app itself:
    - Scopes: tick `agentic payments`. Only tick `financial insights` if you will use it;
      requesting a scope at login that was not approved here fails hard.
-   - Client type: `Confidential`. Rafeeq AI keeps the secret on the server, never in a
+   - Client type: `Confidential`. Orion AI keeps the secret on the server, never in a
      browser or on the phone. A public client triggers a longer security review.
    - Integration details: say the flow is authorization code with PKCE, started
      server-side, with one callback path, and that every purchase needs the owner's yes.
@@ -87,12 +87,12 @@ and Stripe reviews applications on a rolling basis, every 3 to 5 days as of Octo
 
 Redirect URIs must match exactly: scheme, host, port and path. Register every one you
 will use, including staging. Stripe discourages `localhost` URIs; if you need one for
-`rafeeq dev`, say why in the form.
+`orion dev`, say why in the form.
 
 | Deployment | Redirect URI |
 |---|---|
-| `rafeeq dev` | `http://127.0.0.1:<port>/oauth/link/callback` |
-| Single agent with a public URL | `<RAFEEQ_PUBLIC_URL>/oauth/link/callback` |
+| `orion dev` | `http://127.0.0.1:<port>/oauth/link/callback` |
+| Single agent with a public URL | `<ORION_PUBLIC_URL>/oauth/link/callback` |
 | Behind the gateway | `<GATEWAY_PUBLIC_URL>/oauth/link/callback` (one URI for every agent) |
 
 In the gateway case one registered URI serves the whole fleet: each agent puts its handle in
@@ -113,26 +113,26 @@ The server reads these. The payments package itself reads no environment.
 | `LINK_CLIENT_SECRET` | yes | OAuth client secret from Stripe |
 | `STRIPE_PUBLISHABLE_KEY` | yes | Stripe publishable key, `pk_live_...` or `pk_test_...` |
 | `LINK_REDIRECT_URI` | no | Overrides the computed callback URL. Must match a registered URI exactly |
-| `RAFEEQ_PUBLIC_URL` | no | The agent's public URL. Used to build the default callback URL |
+| `ORION_PUBLIC_URL` | no | The agent's public URL. Used to build the default callback URL |
 
 When all three required variables are set, the server registers the four payment tools
 and serves `GET /oauth/link/callback`. When any is missing, no payment tools exist and
 the agent cannot buy anything.
 
-Callback URL rule: `LINK_REDIRECT_URI` if set, else `RAFEEQ_PUBLIC_URL` plus
+Callback URL rule: `LINK_REDIRECT_URI` if set, else `ORION_PUBLIC_URL` plus
 `/oauth/link/callback`, else `http://127.0.0.1:$PORT/oauth/link/callback`.
 
 | Where you run | How to set them |
 |---|---|
-| `rafeeq dev` | Export the variables in your shell |
-| `rafeeq deploy` | Export them; `deploy` copies them into the agent when `LINK_CLIENT_ID` is set. It warns when `LINK_REDIRECT_URI` is missing |
+| `orion dev` | Export the variables in your shell |
+| `orion deploy` | Export them; `deploy` copies them into the agent when `LINK_CLIENT_ID` is set. It warns when `LINK_REDIRECT_URI` is missing |
 | Gateway | Set them on the gateway; it passes them to every new agent and computes the per-user redirect URI |
 | Docker compose | Fill in the payments block in [`deploy/.env.example`](../deploy/.env.example) |
 
 Check what is set, without printing values:
 
 ```bash
-rafeeq payments status
+orion payments status
 ```
 
 ## The owner flow in three texts
@@ -148,7 +148,7 @@ signs in to Link and approves the connection. Tokens land in
 Only the owner can do this. The CLI can also print the same link:
 
 ```bash
-rafeeq payments connect
+orion payments connect
 ```
 
 ### 2. Approve
@@ -219,7 +219,7 @@ How the two approvals relate:
 
 | Check | Who runs it | When |
 |---|---|---|
-| Spend policy | Rafeeq AI, in `beforeToolCall` | Before `payment_request` runs |
+| Spend policy | Orion AI, in `beforeToolCall` | Before `payment_request` runs |
 | Link approval | Stripe Link, on the owner's phone | After the spend request exists |
 
 Both must pass. The spend policy can stop a request before Link ever sees it. Link
@@ -282,7 +282,7 @@ The package tests need no network at all:
 
 ```bash
 export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh"; nvm use 22.20.0
-pnpm --filter @rafeeq-ai/payments test
+pnpm --filter @orion-ai/payments test
 ```
 
 They cover PKCE, the authorize URL, the callback, token refresh with a fake clock, revoke,

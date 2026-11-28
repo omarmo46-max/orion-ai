@@ -99,7 +99,7 @@ export interface ConnectionView {
 
 export function connectionPage(c: AppCtx, user: User, flash: Flash, view: ConnectionView = { agents: [] }): string {
   const secretBox = view.newSecret
-    ? `<div class="alert ok"><b>Callback secret (shown once)</b><br>Add these to your assistant's environment so it can report model problems here:<br><code>RAFEEQ_WEB_URL=${esc(view.publicUrl ?? "")}</code><br><code>RAFEEQ_WEB_SECRET=${esc(view.newSecret)}</code></div>`
+    ? `<div class="alert ok"><b>Callback secret (shown once)</b><br>Add these to your assistant's environment so it can report model problems here:<br><code>ORION_WEB_URL=${esc(view.publicUrl ?? "")}</code><br><code>ORION_WEB_SECRET=${esc(view.newSecret)}</code></div>`
     : "";
   const createdBox = view.created
     ? `<div class="alert ok"><b>${esc(view.created.name)} is running.</b><br>${
@@ -137,7 +137,7 @@ ${create}
 <form method="post" action="/app/connection" autocomplete="off">${hidden(c)}
 <label for="url">Address</label><input id="url" type="url" name="url" required placeholder="https://your-assistant.example.com" value="">
 <label for="tok">Access token</label><input id="tok" type="password" name="token" autocomplete="off" placeholder="Leave empty to keep the saved token for the same address">
-<p class="hint">This is the <code>RAFEEQ_CHAT_TOKEN</code> of your assistant. It is encrypted before it is stored. The address must be public and use https.</p>
+<p class="hint">This is the <code>ORION_CHAT_TOKEN</code> of your assistant. It is encrypted before it is stored. The address must be public and use https.</p>
 <div class="row" style="margin-top:22px"><button class="btn" type="submit">Save and check</button></div></form></div></div>`;
 }
 

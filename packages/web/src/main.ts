@@ -2,6 +2,7 @@
 import crypto from "node:crypto";
 import path from "node:path";
 import { loadConfig } from "./config.js";
+import { backupKey, restoreBackup, startBackups } from "./backup.js";
 import { chooseMailer, SmtpMailer } from "./mailer.js";
 import { LocalProcessProvisioner } from "./provisioner.js";
 import { createWebServer } from "./server.js";
@@ -10,6 +11,14 @@ import { FileStore, MemoryStore, type Store } from "./store.js";
 async function main(): Promise<void> {
   const config = loadConfig(process.env, () => crypto.randomBytes(32));
   const log = (m: string) => console.log(m);
+  // `orion-web restore <file> [--force]`: put a backup back into WEB_DATA_DIR / WEB_AGENTS_DIR, then start normally.
+  if (process.argv[2] === "restore") {
+    const file = process.argv[3];
+    if (!file) throw new Error("usage: orion-web restore <backup file> [--force]");
+    const r = await restoreBackup({ file, key: backupKey(process.env, config.secretKey).key, ...(config.dataDir ? { dataDir: config.dataDir } : {}), ...(config.agentsDir ? { agentsDir: config.agentsDir } : {}), force: process.argv.includes("--force") });
+    log(`web: restored ${r.restored.join(" and ")}. Start the site again. Use the same WEB_SECRET_KEY as before: the assistants' saved settings are encrypted with it.`);
+    return;
+  }
   const production = process.env.NODE_ENV === "production";
   let store: Store;
   if (config.mongoUri) {
@@ -34,7 +43,15 @@ async function main(): Promise<void> {
   await provisioner?.restoreAll();
   const server = createWebServer({ store, mailer, config, log, ...(provisioner ? { provisioner } : {}) });
   server.listen(config.port, () => log(`web: ${config.brand} listening on ${config.publicUrl}`));
-  const stop = () => server.close(() => void Promise.all([provisioner?.stopAll(), store.close()]).then(() => process.exit(0)));
+  const backupDir = process.env.WEB_BACKUP_DIR?.trim();
+  let stopBackups: (() => void) | undefined;
+  if (backupDir) {
+    const { key, separate } = backupKey(process.env, config.secretKey);
+    if (!separate) log("web: backups are encrypted with WEB_SECRET_KEY. Keep a copy of it away from this server, or set WEB_BACKUP_KEY.");
+    if (!config.dataDir && !config.agentsDir) log("web: WEB_BACKUP_DIR is set but there is no WEB_DATA_DIR or WEB_AGENTS_DIR to back up (MongoDB needs mongodump)");
+    else stopBackups = startBackups({ outDir: backupDir, key, everyHours: Number(process.env.WEB_BACKUP_HOURS) || 24, keep: Number(process.env.WEB_BACKUP_KEEP) || 7, ...(config.dataDir ? { dataDir: config.dataDir } : {}), ...(config.agentsDir ? { agentsDir: config.agentsDir } : {}), beforeBackup: async () => void (store instanceof FileStore && (await store.flush())), log });
+  } else if (production) log("web: WEB_BACKUP_DIR is not set, so there are no backups. If this server is lost, accounts and assistants' memory are lost.");
+  const stop = () => { stopBackups?.(); server.close(() => void Promise.all([provisioner?.stopAll(), store.close()]).then(() => process.exit(0))); };
   process.on("SIGINT", stop);
   process.on("SIGTERM", stop);
 }

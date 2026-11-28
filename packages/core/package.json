@@ -1,7 +1,7 @@
 {
-  "name": "@rafeeq-ai/core",
+  "name": "@orion-ai/core",
   "version": "0.1.0",
-  "description": "Rafeeq AI agent runtime: Pi agent loop, prompt builder, policy engine, memory, scheduler, audit, shared types",
+  "description": "Orion AI agent runtime: Pi agent loop, prompt builder, policy engine, memory, scheduler, audit, shared types",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",

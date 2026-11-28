@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_PERSONA, MemoryStore, StateDir } from "@rafeeq-ai/core";
+import { DEFAULT_PERSONA, MemoryStore, StateDir } from "@orion-ai/core";
 import { editorCommand } from "../src/commands/persona.js";
 import { ownerPromptInput, renderLayerTable } from "../src/commands/prompt.js";
 import { makeContext } from "../src/context.js";
@@ -12,7 +12,7 @@ const personaFile = (dir: string) => path.join(dir, "PERSONA.md");
 describe("persona", () => {
   it("show prints the built-in default before a file exists and says so", async () => {
     const dir = tmpDir();
-    const r = await run(["persona", "show"], { RAFEEQ_DATA_DIR: dir });
+    const r = await run(["persona", "show"], { ORION_DATA_DIR: dir });
     expect(r.code, r.err).toBe(0);
     expect(r.out).toContain("built-in default");
     expect(r.out).toContain("## Voice");
@@ -20,18 +20,18 @@ describe("persona", () => {
     // Showing never creates the file.
     expect(fs.existsSync(personaFile(dir))).toBe(false);
     // Bare `persona` is `show`.
-    expect((await run(["persona"], { RAFEEQ_DATA_DIR: dir })).out).toContain("## Voice");
+    expect((await run(["persona"], { ORION_DATA_DIR: dir })).out).toContain("## Voice");
   });
 
   it("set writes PERSONA.md and show prints it back", async () => {
     const dir = tmpDir();
-    const set = await run(["persona", "set", "You are Pip.", "Dry wit, short sentences, never emojis."], { RAFEEQ_DATA_DIR: dir });
+    const set = await run(["persona", "set", "You are Pip.", "Dry wit, short sentences, never emojis."], { ORION_DATA_DIR: dir });
     expect(set.code, set.err).toBe(0);
     expect(set.out).toContain("Wrote");
     expect(set.out).toContain(personaFile(dir));
     expect(fs.readFileSync(personaFile(dir), "utf8")).toBe("You are Pip. Dry wit, short sentences, never emojis.\n");
 
-    const show = await run(["persona", "show"], { RAFEEQ_DATA_DIR: dir });
+    const show = await run(["persona", "show"], { ORION_DATA_DIR: dir });
     expect(show.out).toContain(`# ${personaFile(dir)}`);
     expect(show.out).toContain("You are Pip. Dry wit, short sentences, never emojis.");
     expect(show.out).not.toContain("Say less. Do more.");
@@ -40,28 +40,28 @@ describe("persona", () => {
 
   it("set refuses empty text with a usage error and leaves the file alone", async () => {
     const dir = tmpDir();
-    await run(["persona", "set", "Keep me"], { RAFEEQ_DATA_DIR: dir });
-    const r = await run(["persona", "set", "   "], { RAFEEQ_DATA_DIR: dir });
+    await run(["persona", "set", "Keep me"], { ORION_DATA_DIR: dir });
+    const r = await run(["persona", "set", "   "], { ORION_DATA_DIR: dir });
     expect(r.code).toBe(2);
     expect(r.err).toContain('persona set "<text>"');
     expect(fs.readFileSync(personaFile(dir), "utf8")).toBe("Keep me\n");
-    expect((await run(["persona", "set"], { RAFEEQ_DATA_DIR: dir })).code).toBe(2);
+    expect((await run(["persona", "set"], { ORION_DATA_DIR: dir })).code).toBe(2);
   });
 
   it("reset restores the default over a custom persona", async () => {
     const dir = tmpDir();
-    await run(["persona", "set", "Custom voice"], { RAFEEQ_DATA_DIR: dir });
-    const r = await run(["persona", "reset"], { RAFEEQ_DATA_DIR: dir });
+    await run(["persona", "set", "Custom voice"], { ORION_DATA_DIR: dir });
+    const r = await run(["persona", "reset"], { ORION_DATA_DIR: dir });
     expect(r.code, r.err).toBe(0);
     expect(r.out).toContain("Reset");
     expect(fs.readFileSync(personaFile(dir), "utf8")).toBe(DEFAULT_PERSONA);
-    const again = await run(["persona", "reset"], { RAFEEQ_DATA_DIR: dir });
+    const again = await run(["persona", "reset"], { ORION_DATA_DIR: dir });
     expect(again.out).toContain("Already the default");
   });
 
   it("edit without an editor writes the default file and prints its path", async () => {
     const dir = tmpDir();
-    const r = await run(["persona", "edit"], { RAFEEQ_DATA_DIR: dir });
+    const r = await run(["persona", "edit"], { ORION_DATA_DIR: dir });
     expect(r.code, r.err).toBe(0);
     expect(r.out).toContain("No $EDITOR");
     expect(r.out).toContain(personaFile(dir));
@@ -73,14 +73,14 @@ describe("persona", () => {
     // A tiny "editor": a shell one-liner that rewrites the file it is given.
     const editor = path.join(tmpDir(), "ed.sh");
     fs.writeFileSync(editor, '#!/bin/sh\nprintf "Edited by script\\n" > "$1"\n', { mode: 0o755 });
-    const r = await run(["persona", "edit"], { RAFEEQ_DATA_DIR: dir, EDITOR: editor });
+    const r = await run(["persona", "edit"], { ORION_DATA_DIR: dir, EDITOR: editor });
     expect(r.code, r.err).toBe(0);
     expect(r.out).toContain("Saved");
     expect(fs.readFileSync(personaFile(dir), "utf8")).toBe("Edited by script\n");
 
     const failing = path.join(tmpDir(), "bad.sh");
     fs.writeFileSync(failing, "#!/bin/sh\nexit 3\n", { mode: 0o755 });
-    const bad = await run(["persona", "edit"], { RAFEEQ_DATA_DIR: dir, EDITOR: failing });
+    const bad = await run(["persona", "edit"], { ORION_DATA_DIR: dir, EDITOR: failing });
     expect(bad.code).toBe(1);
     expect(bad.err).toContain("exited with 3");
     // The editor's failure never touches the file.
@@ -89,8 +89,8 @@ describe("persona", () => {
 
   it("path prints the file and unknown subcommands are usage errors", async () => {
     const dir = tmpDir();
-    expect((await run(["persona", "path"], { RAFEEQ_DATA_DIR: dir })).out.trim()).toBe(personaFile(dir));
-    const r = await run(["persona", "frob"], { RAFEEQ_DATA_DIR: dir });
+    expect((await run(["persona", "path"], { ORION_DATA_DIR: dir })).out.trim()).toBe(personaFile(dir));
+    const r = await run(["persona", "frob"], { ORION_DATA_DIR: dir });
     expect(r.code).toBe(2);
     expect(r.err).toContain("Unknown persona subcommand");
   });
@@ -106,12 +106,12 @@ describe("persona", () => {
 describe("prompt", () => {
   it("prints the system prompt with the persona, memory and owner details from the data dir", async () => {
     const dir = tmpDir();
-    await run(["init", "--name", "Maria", "--phone", "+14155550100", "--agent-name", "Pip", "--timezone", "America/New_York"], { RAFEEQ_DATA_DIR: dir });
-    await run(["persona", "set", "You are Pip. Dry wit, short sentences, never emojis."], { RAFEEQ_DATA_DIR: dir });
+    await run(["init", "--name", "Maria", "--phone", "+14155550100", "--agent-name", "Pip", "--timezone", "America/New_York"], { ORION_DATA_DIR: dir });
+    await run(["persona", "set", "You are Pip. Dry wit, short sentences, never emojis."], { ORION_DATA_DIR: dir });
     fs.writeFileSync(path.join(dir, "AGENTS.md"), "Always confirm bookings by text.\n");
     new MemoryStore(new StateDir(dir)).appendDurable("- Likes window seats");
 
-    const r = await run(["prompt", "--no-skills"], { RAFEEQ_DATA_DIR: dir });
+    const r = await run(["prompt", "--no-skills"], { ORION_DATA_DIR: dir });
     expect(r.code, r.err).toBe(0);
     expect(r.out).toContain("# You are Pip");
     expect(r.out).toContain("Maria's personal agent");
@@ -127,19 +127,19 @@ describe("prompt", () => {
 
   it("falls back to the default persona and honours --channel", async () => {
     const dir = tmpDir();
-    const r = await run(["prompt", "--channel", "email", "--no-skills"], { RAFEEQ_DATA_DIR: dir });
+    const r = await run(["prompt", "--channel", "email", "--no-skills"], { ORION_DATA_DIR: dir });
     expect(r.code, r.err).toBe(0);
     expect(r.out).toContain("Say less. Do more.");
     expect(r.out).toContain("# Channel: email");
     expect(r.out).not.toContain("# Standing instructions");
     expect(fs.existsSync(personaFile(dir))).toBe(false);
-    expect((await run(["prompt", "--channel", "carrier-pigeon"], { RAFEEQ_DATA_DIR: dir })).code).toBe(2);
+    expect((await run(["prompt", "--channel", "carrier-pigeon"], { ORION_DATA_DIR: dir })).code).toBe(2);
   });
 
   it("--layers lists each section with its source and --json returns them as data", async () => {
     const dir = tmpDir();
-    await run(["persona", "set", "Terse."], { RAFEEQ_DATA_DIR: dir });
-    const layers = await run(["prompt", "--layers", "--no-skills"], { RAFEEQ_DATA_DIR: dir });
+    await run(["persona", "set", "Terse."], { ORION_DATA_DIR: dir });
+    const layers = await run(["prompt", "--layers", "--no-skills"], { ORION_DATA_DIR: dir });
     expect(layers.code, layers.err).toBe(0);
     expect(layers.out).toContain("identity");
     expect(layers.out).toContain("PERSONA.md");
@@ -147,7 +147,7 @@ describe("prompt", () => {
     expect(layers.out).toContain("CUSTOMIZE.md");
     expect(layers.out).not.toContain("# You are");
 
-    const asJson = await run(["prompt", "--json", "--no-skills"], { RAFEEQ_DATA_DIR: dir });
+    const asJson = await run(["prompt", "--json", "--no-skills"], { ORION_DATA_DIR: dir });
     const parsed = JSON.parse(asJson.out) as { channel: string; layers: Array<{ id: string; source: string; text: string }> };
     expect(parsed.channel).toBe("imessage");
     expect(parsed.layers[0]).toMatchObject({ id: "identity", source: "<data>/PERSONA.md" });
@@ -158,7 +158,7 @@ describe("prompt", () => {
   it("includes the skills index when a loader provides one", async () => {
     const dir = tmpDir();
     const { io } = makeIo();
-    const ctx = makeContext({ RAFEEQ_DATA_DIR: dir }, io);
+    const ctx = makeContext({ ORION_DATA_DIR: dir }, io);
     const input = await ownerPromptInput(ctx, { skills: async () => "<available_skills>dining</available_skills>", now: new Date("2026-10-03T16:30:00Z") });
     expect(input.skillsPrompt).toContain("dining");
     expect(input.principal.kind).toBe("owner");
@@ -172,7 +172,7 @@ describe("prompt", () => {
 
   it("loads the repository's skills by default", async () => {
     const dir = tmpDir();
-    const r = await run(["prompt"], { RAFEEQ_DATA_DIR: dir });
+    const r = await run(["prompt"], { ORION_DATA_DIR: dir });
     expect(r.code, r.err).toBe(0);
     expect(r.out).toContain("# Skills");
     expect(r.out).toContain("dining");

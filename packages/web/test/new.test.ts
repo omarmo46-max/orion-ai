@@ -27,7 +27,7 @@ describe("SMTP mailer", () => {
   });
   it("config builds SMTP from env", () => {
     const c = loadConfig({ WEB_SECRET_KEY: KEY.toString("base64"), WEB_PUBLIC_URL: "https://a.example.com", WEB_SMTP_HOST: "smtp.x.com", WEB_SMTP_PORT: "465", WEB_SMTP_USER: "u", WEB_SMTP_PASS: "p" } as never, () => KEY);
-    expect(c.smtp).toMatchObject({ host: "smtp.x.com", secure: true, user: "u", from: "Rafeeq AI <no-reply@a.example.com>" });
+    expect(c.smtp).toMatchObject({ host: "smtp.x.com", secure: true, user: "u", from: "Orion AI <no-reply@a.example.com>" });
   });
 });
 
@@ -101,7 +101,7 @@ describe("local provisioner", () => {
     expect(r.url).toBe("http://127.0.0.1:45123");
     expect(r.claimCode).toMatch(/^[A-Z2-9]{16}$/);
     const env = spawned[0].opts.env;
-    expect(env).toMatchObject({ PORT: "45123", RAFEEQ_BIND: "127.0.0.1", RAFEEQ_CHAT_TOKEN: r.token, RAFEEQ_MODEL: "anthropic/claude-sonnet-5-5", ANTHROPIC_API_KEY: "sk-op" });
+    expect(env).toMatchObject({ PORT: "45123", ORION_BIND: "127.0.0.1", ORION_CHAT_TOKEN: r.token, ORION_MODEL: "anthropic/claude-sonnet-5-5", ANTHROPIC_API_KEY: "sk-op" });
     expect(JSON.stringify(env)).not.toContain("LEAK");
     expect(p.owns(r.url)).toBe(true);
     const dir = path.join(base, "agents", "u1", "a1");

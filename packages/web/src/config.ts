@@ -89,7 +89,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, randomKey: () =
 
   const smtpUrl = env.WEB_SMTP_URL?.trim();
   const smtpHost = env.WEB_SMTP_HOST?.trim();
-  const brand = env.WEB_BRAND?.trim() || "Rafeeq AI";
+  const brand = env.WEB_BRAND?.trim() || "Orion AI";
   let smtp: SmtpConfig | undefined;
   if (smtpUrl || smtpHost) {
     const port = Number(env.WEB_SMTP_PORT?.trim() || 587);
@@ -113,7 +113,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, randomKey: () =
     publicUrl,
     brand,
     ...(env.WEB_MONGODB_URI?.trim() ? { mongoUri: env.WEB_MONGODB_URI.trim() } : {}),
-    mongoDb: env.WEB_MONGODB_DB?.trim() || "rafeeq_web",
+    mongoDb: env.WEB_MONGODB_DB?.trim() || "orion_web",
     ...(env.WEB_DATA_DIR?.trim() ? { dataDir: env.WEB_DATA_DIR.trim() } : {}),
     secretKey,
     privateAgentHosts: parsePrivateAgentHosts(env.WEB_ALLOW_PRIVATE_AGENTS),

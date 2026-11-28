@@ -66,7 +66,7 @@ If the SessionManager API fights you, persist `agent.state.messages` as JSONL yo
 MCP client (pi-mcp):
 ```ts
 import { McpClient, StdioTransport, StreamableHttpTransport, toLlmContent } from "@earendil-works/pi-mcp";
-const client = new McpClient({ name: "rafeeq-ai", version: "0.1.0" });
+const client = new McpClient({ name: "orion-ai", version: "0.1.0" });
 await client.connect(new StdioTransport({ command: "maritime-computer-mcp", args: [] }));            // in-VM desktop
 await client.connect(new StreamableHttpTransport({ url, headers: { Authorization: `Bearer ${key}` } })); // hosted
 const tools = await client.listTools(); const r = await client.callTool(name, args, { signal }); toLlmContent(r);
@@ -78,7 +78,7 @@ Wrap MCP tools as AgentTools exactly as pi-mcp's README shows (Type.Unsafe({...i
 ```ts
 import { Inkbox, verifyWebhook } from "@inkbox/sdk";
 const inkbox = new Inkbox({ apiKey });                              // admin key: org-wide; identity key: one identity
-const id = await inkbox.createIdentity("maria-rafeeq", { displayName: "Maria's Rafeeq", imessageEnabled: true, phoneNumber: { type: "local", incomingCallAction: "auto_reject" } });
+const id = await inkbox.createIdentity("maria-orion", { displayName: "Maria's Orion", imessageEnabled: true, phoneNumber: { type: "local", incomingCallAction: "auto_reject" } });
 const identity = await inkbox.getIdentity(handle);
 await identity.sendIMessage({ conversationId, text, replyToMessageId?, sendStyle?, mediaUrls?, idempotencyKey? });  // or { to: "+1..." } on a dedicated line
 await identity.sendIMessageTyping(conversationId); await identity.sendIMessageReaction({ ... }); await identity.markIMessageConversationRead(conversationId);

@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/assets/brand/wordmark.png" alt="Rafeeq AI" width="620"></p>
+<p align="center"><img src="docs/assets/brand/wordmark.png" alt="Orion AI" width="620"></p>
 
 <p align="center">An open-source personal agent you text. It has its own computer, does real tasks, and coordinates with the agents of the people you trust.<br>Read every line, run it yourself, pick the model.</p>
 
@@ -12,7 +12,7 @@ You text a phone number. [Inkbox](https://inkbox.ai) gives the agent that number
 
 It makes phone calls, too: say yes to "call the restaurant and book 7pm" and Inkbox Voice AI dials, speaks and hangs up, then you get one text with the outcome and any follow-ups from the transcript (see [INKBOX.md](docs/INKBOX.md#phone-calls)).
 
-It writes real files, too: ask for a brief "as a PDF" and it creates one in its workspace and sends it to you as an iMessage or email attachment. Any app Composio supports can be connected by name ("connect my Notion"), and the prompt it runs with is a file you can read and edit (`rafeeq prompt`, `rafeeq persona`; see [CUSTOMIZE.md](docs/CUSTOMIZE.md)).
+It writes real files, too: ask for a brief "as a PDF" and it creates one in its workspace and sends it to you as an iMessage or email attachment. Any app Composio supports can be connected by name ("connect my Notion"), and the prompt it runs with is a file you can read and edit (`orion prompt`, `orion persona`; see [CUSTOMIZE.md](docs/CUSTOMIZE.md)).
 
 <p align="center"><img src="docs/assets/brand/stack.png" alt="Who does what: you text; Inkbox is identity and messaging; Maritime hosts one microVM with a desktop per person; inside it Pi runs the loop, Claude is the model, Composio connects apps, Stripe Link pays" width="900"></p>
 
@@ -23,7 +23,7 @@ People can also message the agent on Telegram. Create a bot with [@BotFather](ht
 ```bash
 export TELEGRAM_BOT_TOKEN=123456789:AA...   # from @BotFather
 export TELEGRAM_OWNER_ID=123456789          # your numeric Telegram id (ask @userinfobot)
-pnpm rafeeq dev
+pnpm orion dev
 ```
 
 Open your bot in Telegram and send a message. No public URL is needed: the agent polls Telegram. Private chats only. Your id makes you the owner; everyone else is a stranger until you add them to `contacts.json` with `"telegramIds"`. Details: [packages/telegram](packages/telegram/README.md).
@@ -47,29 +47,29 @@ Node 22.19+ and pnpm 10. You bring your own keys; [KEYS.md](docs/KEYS.md) lists 
 **On your laptop, no phone number yet**
 
 ```bash
-git clone https://github.com/omarmo46-max/orion-ai && cd rafeeq-ai
+git clone https://github.com/omarmo46-max/orion-ai && cd orion-ai
 nvm use && corepack enable        # if corepack needs permissions: npm install -g pnpm@10
 pnpm install && pnpm build
 export ANTHROPIC_API_KEY=sk-ant-...
-pnpm rafeeq init --name "Maria" --phone +14155550100 --email maria@example.com --handle maria-rafeeq
-pnpm rafeeq dev                 # then, in another terminal:
-pnpm rafeeq chat "remember that I like window seats"
+pnpm orion init --name "Maria" --phone +14155550100 --email maria@example.com --handle maria-orion
+pnpm orion dev                 # then, in another terminal:
+pnpm orion chat "remember that I like window seats"
 ```
 
 **With an iMessage line**
 
 ```bash
 export INKBOX_ADMIN_API_KEY=...   # inkbox.ai console
-pnpm rafeeq init --name "Maria" --phone +14155550100 --email maria@example.com --handle maria-rafeeq
-pnpm rafeeq dev --tunnel
-pnpm rafeeq connect             # prints the number and the text to send: connect @maria-rafeeq
+pnpm orion init --name "Maria" --phone +14155550100 --email maria@example.com --handle maria-orion
+pnpm orion dev --tunnel
+pnpm orion connect             # prints the number and the text to send: connect @maria-orion
 ```
 
 **One agent per person on Maritime**
 
 ```bash
 export MARITIME_API_KEY=mk_...    # maritime.sh, Settings, API keys
-pnpm rafeeq deploy --image ghcr.io/omarmo46-max/orion-ai-agent:latest
+pnpm orion deploy --image ghcr.io/omarmo46-max/orion-ai-agent:latest
 ```
 
 For many people, run the [gateway](packages/gateway/README.md): a signup page that provisions an identity and an agent per person. Guide: [DEPLOY-MARITIME.md](docs/DEPLOY-MARITIME.md).
@@ -78,7 +78,7 @@ For many people, run the [gateway](packages/gateway/README.md): a signup page th
 |---|---|
 | <img src="docs/assets/screenshots/gateway-landing.png" alt="Gateway signup page" width="480"> | <img src="docs/assets/screenshots/gateway-connect.png" alt="Connect page" width="480"> |
 
-<p align="center"><img src="docs/assets/screenshots/cli-help.png" alt="rafeeq --help" width="860"></p>
+<p align="center"><img src="docs/assets/screenshots/cli-help.png" alt="orion --help" width="860"></p>
 
 ## Repository
 
@@ -93,7 +93,7 @@ packages/network    contacts, tiers, grants, invitations, agent-to-agent tools
 packages/payments   Stripe Link wallet: one-time cards the owner approves
 packages/server     the agent process (/health, /chat, /schedules)
 packages/gateway    multi-user relay and signup
-packages/cli        the rafeeq command
+packages/cli        the orion command
 packages/media      voice notes to text, PDF/Word/text files made readable
 packages/web        website, accounts and the dashboard that talks to each agent
 packages/ample      publish web apps from the agent's workspace

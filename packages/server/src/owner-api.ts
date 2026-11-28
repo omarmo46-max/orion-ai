@@ -6,11 +6,11 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import type { ApprovalStore, AuditLog, ContactStore, RafeeqConfig, MemoryStore, Scheduler } from "@rafeeq-ai/core";
-import { readMandate } from "@rafeeq-ai/inkbox";
+import type { ApprovalStore, AuditLog, ContactStore, OrionConfig, MemoryStore, Scheduler } from "@orion-ai/core";
+import { readMandate } from "@orion-ai/inkbox";
 
 export interface OwnerApiDeps {
-  config: RafeeqConfig;
+  config: OrionConfig;
   env: NodeJS.ProcessEnv;
   state: { readJson<T>(name: string, fallback: T): T; path(...p: string[]): string };
   contacts: ContactStore;

@@ -57,7 +57,7 @@ export interface LocalProvisionerOptions {
   entry?: string;
   model?: string;
   anthropicApiKey?: string;
-  /** Extra settings copied into every assistant (for example RAFEEQ_BROWSER_PATH). Only keys starting with RAFEEQ_ or WEB_AGENT_PASS_. */
+  /** Extra settings copied into every assistant (for example ORION_BROWSER_PATH). Only keys starting with ORION_ or WEB_AGENT_PASS_. */
   passEnv?: NodeJS.ProcessEnv;
   spawn?: (cmd: string, args: string[], opts: { env: NodeJS.ProcessEnv; cwd: string; stdio: "ignore" | "pipe" | Array<"ignore" | "pipe" | "inherit"> }) => ChildProcess;
   freePort?: () => Promise<number>;
@@ -148,30 +148,30 @@ export class LocalProcessProvisioner implements AgentProvisioner {
     const dir = this.dirFor(i.userId, i.agentId);
     const env: Record<string, string> = {
       PORT: String(port),
-      RAFEEQ_BIND: "127.0.0.1",
-      RAFEEQ_CHAT_TOKEN: token,
-      RAFEEQ_DATA_DIR: path.join(dir, "data"),
-      RAFEEQ_OWNER_NAME: i.ownerName,
-      RAFEEQ_AGENT_NAME: i.name,
-      RAFEEQ_COMPUTER: "auto",
+      ORION_BIND: "127.0.0.1",
+      ORION_CHAT_TOKEN: token,
+      ORION_DATA_DIR: path.join(dir, "data"),
+      ORION_OWNER_NAME: i.ownerName,
+      ORION_AGENT_NAME: i.name,
+      ORION_COMPUTER: "auto",
     };
     const model = i.model ?? this.o.model;
-    if (model) env.RAFEEQ_MODEL = model;
+    if (model) env.ORION_MODEL = model;
     if (this.o.anthropicApiKey) env.ANTHROPIC_API_KEY = this.o.anthropicApiKey;
     if (i.webCallback) {
-      env.RAFEEQ_WEB_URL = i.webCallback.url;
-      env.RAFEEQ_WEB_SECRET = i.webCallback.secret;
+      env.ORION_WEB_URL = i.webCallback.url;
+      env.ORION_WEB_SECRET = i.webCallback.secret;
     }
     if (i.telegramBotToken) {
       env.TELEGRAM_BOT_TOKEN = i.telegramBotToken;
       env.TELEGRAM_ENABLED = "1";
     }
     if (claimCode) {
-      env.RAFEEQ_CLAIM_OWNER_ON_FIRST_CONTACT = "1";
-      env.RAFEEQ_OWNER_CLAIM_CODE = claimCode;
-      env.RAFEEQ_OWNER_CLAIM_EXPIRES_AT = new Date((this.o.now?.() ?? new Date()).getTime() + 48 * 3600_000).toISOString();
+      env.ORION_CLAIM_OWNER_ON_FIRST_CONTACT = "1";
+      env.ORION_OWNER_CLAIM_CODE = claimCode;
+      env.ORION_OWNER_CLAIM_EXPIRES_AT = new Date((this.o.now?.() ?? new Date()).getTime() + 48 * 3600_000).toISOString();
     }
-    for (const [k, v] of Object.entries(this.o.passEnv ?? {})) if (v && /^(RAFEEQ_|WEB_AGENT_PASS_)/.test(k) && !(k in env) && !/^RAFEEQ_WEB_/.test(k)) env[k.replace(/^WEB_AGENT_PASS_/, "")] = v;
+    for (const [k, v] of Object.entries(this.o.passEnv ?? {})) if (v && /^(ORION_|WEB_AGENT_PASS_)/.test(k) && !(k in env) && !/^ORION_WEB_/.test(k)) env[k.replace(/^WEB_AGENT_PASS_/, "")] = v;
     return env;
   }
 
@@ -212,7 +212,7 @@ export class LocalProcessProvisioner implements AgentProvisioner {
     const deadline = Date.now() + (this.o.readyMs ?? 45_000);
     for (;;) {
       try {
-        const r = await f(`${url}/status`, { headers: { "x-rafeeq-token": token }, signal: AbortSignal.timeout(2000) });
+        const r = await f(`${url}/status`, { headers: { "x-orion-token": token }, signal: AbortSignal.timeout(2000) });
         if (r.status < 500) return r.status < 400;
       } catch {
         // not listening yet
@@ -225,7 +225,7 @@ export class LocalProcessProvisioner implements AgentProvisioner {
   private async waitReadyQuick(url: string, token: string): Promise<boolean> {
     const f = this.o.fetchImpl ?? fetch;
     try {
-      const r = await f(`${url}/status`, { headers: { "x-rafeeq-token": token }, signal: AbortSignal.timeout(1500) });
+      const r = await f(`${url}/status`, { headers: { "x-orion-token": token }, signal: AbortSignal.timeout(1500) });
       return r.status < 400;
     } catch {
       return false;
@@ -293,7 +293,7 @@ export class LocalProcessProvisioner implements AgentProvisioner {
         if (await portBusy(port)) {
           // Left running by a website that was killed instead of stopped: take it back rather than start a twin
           // (two copies of one assistant would fight over its Telegram bot and its files).
-          if (await this.waitReadyQuick(`http://127.0.0.1:${port}`, env.RAFEEQ_CHAT_TOKEN ?? "")) {
+          if (await this.waitReadyQuick(`http://127.0.0.1:${port}`, env.ORION_CHAT_TOKEN ?? "")) {
             this.urls.add(`http://127.0.0.1:${port}`);
             this.log(`assistant ${this.key(e.userId, e.agentId)} was still running; adopted it on port ${port}`);
             continue;

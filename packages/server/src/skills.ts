@@ -9,7 +9,7 @@ import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Type } from "@earendil-works/pi-ai";
 import { createSyntheticSourceInfo, loadSkillsFromDir, parseFrontmatter, type Skill } from "@earendil-works/pi-coding-agent";
-import { defineTool, textResult, type Principal, type RegisteredTool } from "@rafeeq-ai/core";
+import { defineTool, textResult, type Principal, type RegisteredTool } from "@orion-ai/core";
 
 export interface ResolveSkillsDirOptions {
   explicit?: string;
@@ -18,11 +18,11 @@ export interface ResolveSkillsDirOptions {
   packageUrl?: string;
 }
 
-/** Explicit option, then RAFEEQ_SKILLS_DIR, then `<repo>/skills` next to this package. */
+/** Explicit option, then ORION_SKILLS_DIR, then `<repo>/skills` next to this package. */
 export function resolveSkillsDir(opts: ResolveSkillsDirOptions): string | undefined {
   const candidates: string[] = [];
   if (opts.explicit) candidates.push(opts.explicit);
-  if (opts.env.RAFEEQ_SKILLS_DIR) candidates.push(opts.env.RAFEEQ_SKILLS_DIR);
+  if (opts.env.ORION_SKILLS_DIR) candidates.push(opts.env.ORION_SKILLS_DIR);
   if (opts.packageUrl) {
     // packages/server/{src,dist}/skills.js -> ../../../skills = <repo>/skills
     try {
@@ -102,7 +102,7 @@ export function loadSkillList(dirs: string | string[] | undefined, logger?: (m: 
 function loadSkillsIn(dir: string, logger?: (m: string) => void): Skill[] {
   if (!isDir(dir)) return [];
   try {
-    const { skills, diagnostics } = loadSkillsFromDir({ dir, source: "rafeeq-ai" });
+    const { skills, diagnostics } = loadSkillsFromDir({ dir, source: "orion-ai" });
     for (const d of diagnostics) logger?.(`skill warning: ${JSON.stringify(d)}`);
     // load_skill looks skills up by lowercased name, so two names that differ only in case
     // would shadow each other. Keep the first and say so.
@@ -242,7 +242,7 @@ function readOwnerSkill(file: string, logger?: (m: string) => void): LoadedSkill
     description,
     filePath: file,
     baseDir,
-    sourceInfo: createSyntheticSourceInfo(file, { source: "rafeeq-ai-owner", baseDir }),
+    sourceInfo: createSyntheticSourceInfo(file, { source: "orion-ai-owner", baseDir }),
     disableModelInvocation: fm["disable-model-invocation"] === true,
     origin: "owner",
     visibility: String(fm.visibility ?? "").trim().toLowerCase() === "public" ? "public" : "private",

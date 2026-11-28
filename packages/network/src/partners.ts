@@ -11,7 +11,7 @@
  */
 import crypto from "node:crypto";
 import { Type } from "typebox";
-import type { AuditLog, RafeeqConfig, Principal, RegisteredTool, StateDir, ToolResultLike } from "@rafeeq-ai/core";
+import type { AuditLog, OrionConfig, Principal, RegisteredTool, StateDir, ToolResultLike } from "@orion-ai/core";
 import { defineTool, textResult } from "./define.js";
 
 export const PARTNER_PROTOCOL_VERSION = "OPP/1";
@@ -112,7 +112,7 @@ interface StoredProposal {
 
 export interface PartnerToolDeps {
   registry: PartnerRegistry;
-  config: RafeeqConfig;
+  config: OrionConfig;
   audit: Pick<AuditLog, "append">;
   state: Pick<StateDir, "readJson" | "writeJson">;
   now?: () => Date;

@@ -14,10 +14,10 @@ import {
   type McpTransport,
   type Tool,
 } from "@earendil-works/pi-mcp";
-import type { RegisteredTool, ToolMeta, ToolResultLike } from "@rafeeq-ai/core";
+import type { RegisteredTool, ToolMeta, ToolResultLike } from "@orion-ai/core";
 import { errorResult, findStringField, isRecord, mcpResultToToolResult } from "./result.js";
 import { mcpSchemaToTypeBox, sanitizeToolName, schemaHasProperty } from "./schema.js";
-import { defineTool } from "@rafeeq-ai/core";
+import { defineTool } from "@orion-ai/core";
 import type { ComputerBackend, Logger } from "./types.js";
 
 export const DEFAULT_MARITIME_MCP_URL = "https://mcp.maritime.sh";
@@ -102,7 +102,7 @@ export class MaritimeMcpBackend implements ComputerBackend {
 
   private async openClient(): Promise<McpClient> {
     const client = new McpClient({
-      name: "rafeeq-ai",
+      name: "orion-ai",
       version: "0.1.0",
       requestTimeoutMs: this.requestTimeoutMs,
     });

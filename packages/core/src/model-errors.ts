@@ -25,7 +25,7 @@ const rules: Array<{ kind: ModelErrorKind; test: RegExp; text: string; needsFix:
   {
     kind: "model_not_found",
     test: /model[^.\n]{0,60}(not[ _-]?found|does not exist|is not available|unavailable|deprecated|retired)|not_found_error|no such model|unknown model/i,
-    text: "the AI model I am set to use is not available from the provider. The owner needs to pick another model (RAFEEQ_MODEL)",
+    text: "the AI model I am set to use is not available from the provider. The owner needs to pick another model (ORION_MODEL)",
     needsFix: true,
   },
   {

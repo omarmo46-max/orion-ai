@@ -1,6 +1,6 @@
-# @rafeeq-ai/payments
+# @orion-ai/payments
 
-The agent's wallet. This package connects an Rafeeq AI agent to the owner's Stripe Link
+The agent's wallet. This package connects an Orion AI agent to the owner's Stripe Link
 account through Link Agent Wallet and exposes four tools:
 `payment_connect`, `payment_request`, `payment_status`, `payment_list`.
 
@@ -54,7 +54,7 @@ publishable key.
    applications every 3 to 5 days; there is no instant self-serve path. Full walkthrough in
    [docs/PAYMENTS.md](../../docs/PAYMENTS.md#registering-an-oauth-client).
 3. Redirect URIs must match exactly, including scheme, host, port and path. The server's default
-   is `<RAFEEQ_PUBLIC_URL>/oauth/link/callback`. For `rafeeq dev` it is
+   is `<ORION_PUBLIC_URL>/oauth/link/callback`. For `orion dev` it is
    `http://127.0.0.1:<port>/oauth/link/callback`. Register every variant you will use.
 4. Stripe sends back `client_id` and `client_secret`. The publishable key (`pk_live_...` or
    `pk_test_...`) comes from your Stripe Dashboard under Developers, API keys.
@@ -91,7 +91,7 @@ When all three required variables are set and this package is installed, the ser
 ## Usage
 
 ```ts
-import { LinkWallet, paymentsTools, paymentsGuidance } from "@rafeeq-ai/payments";
+import { LinkWallet, paymentsTools, paymentsGuidance } from "@orion-ai/payments";
 
 const wallet = new LinkWallet({
   state,                                   // core StateDir
@@ -198,7 +198,7 @@ disconnects the wallet locally; `revoke()` also tells Link.
 ## Testing
 
 ```
-pnpm --filter @rafeeq-ai/payments test
+pnpm --filter @orion-ai/payments test
 ```
 
 Tests cover the PKCE helpers (verifier length and alphabet, the RFC 7636 S256 vector), the

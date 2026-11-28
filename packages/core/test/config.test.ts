@@ -16,59 +16,59 @@ describe("config", () => {
   it("seeds from env on first load and writes config.json", () => {
     const state = tempState();
     const env = {
-      RAFEEQ_OWNER_NAME: "Maria",
-      RAFEEQ_OWNER_PHONE: "(617) 555-0100, +1 617 555 0101",
-      RAFEEQ_OWNER_EMAIL: "Maria@Example.com",
-      RAFEEQ_OWNER_TIMEZONE: "America/New_York",
-      RAFEEQ_MODEL: "anthropic/claude-sonnet-5-5",
-      RAFEEQ_AGENT_NAME: "Pip",
-      INKBOX_AGENT_HANDLE: "@Maria-Rafeeq",
-      RAFEEQ_COMPUTER: "maritime",
+      ORION_OWNER_NAME: "Maria",
+      ORION_OWNER_PHONE: "(617) 555-0100, +1 617 555 0101",
+      ORION_OWNER_EMAIL: "Maria@Example.com",
+      ORION_OWNER_TIMEZONE: "America/New_York",
+      ORION_MODEL: "anthropic/claude-sonnet-5-5",
+      ORION_AGENT_NAME: "Pip",
+      INKBOX_AGENT_HANDLE: "@Maria-Orion",
+      ORION_COMPUTER: "maritime",
       COMPOSIO_TOOLKITS: "gmail,GoogleCalendar",
     };
     const cfg = loadConfig(state, env);
     expect(cfg.owner).toEqual({ name: "Maria", phones: ["+16175550100", "+16175550101"], emails: ["maria@example.com"], timezone: "America/New_York" });
     expect(cfg.model.primary).toBe("anthropic/claude-sonnet-5-5");
-    expect(cfg.agent).toEqual({ name: "Pip", handle: "maria-rafeeq" });
+    expect(cfg.agent).toEqual({ name: "Pip", handle: "maria-orion" });
     expect(cfg.computer.mode).toBe("maritime");
     expect(cfg.apps).toEqual({ enabled: true, toolkits: ["gmail", "googlecalendar"] });
     expect(state.exists("config.json")).toBe(true);
     expect(state.readJson("config.json", null)).toEqual(cfg);
   });
 
-  it("accepts the older RAFEEQ_TIMEZONE name, with RAFEEQ_OWNER_TIMEZONE winning", () => {
-    expect(loadConfig(tempState(), { RAFEEQ_TIMEZONE: "Europe/Berlin" }).owner.timezone).toBe("Europe/Berlin");
-    expect(loadConfig(tempState(), { RAFEEQ_TIMEZONE: "Europe/Berlin", RAFEEQ_OWNER_TIMEZONE: "Asia/Tokyo" }).owner.timezone).toBe("Asia/Tokyo");
+  it("accepts the older ORION_TIMEZONE name, with ORION_OWNER_TIMEZONE winning", () => {
+    expect(loadConfig(tempState(), { ORION_TIMEZONE: "Europe/Berlin" }).owner.timezone).toBe("Europe/Berlin");
+    expect(loadConfig(tempState(), { ORION_TIMEZONE: "Europe/Berlin", ORION_OWNER_TIMEZONE: "Asia/Tokyo" }).owner.timezone).toBe("Asia/Tokyo");
   });
 
-  it("seeds features.ackSlowReplies from RAFEEQ_ACK_SLOW_REPLIES only when set", () => {
+  it("seeds features.ackSlowReplies from ORION_ACK_SLOW_REPLIES only when set", () => {
     expect(loadConfig(tempState(), {}).features.ackSlowReplies).toBeUndefined();
-    expect(loadConfig(tempState(), { RAFEEQ_ACK_SLOW_REPLIES: "0" }).features.ackSlowReplies).toBeUndefined();
-    expect(loadConfig(tempState(), { RAFEEQ_ACK_SLOW_REPLIES: "true" }).features.ackSlowReplies).toBe(true);
+    expect(loadConfig(tempState(), { ORION_ACK_SLOW_REPLIES: "0" }).features.ackSlowReplies).toBeUndefined();
+    expect(loadConfig(tempState(), { ORION_ACK_SLOW_REPLIES: "true" }).features.ackSlowReplies).toBe(true);
   });
 
-  it("prefers the file over env on later loads, except RAFEEQ_MODEL", () => {
+  it("prefers the file over env on later loads, except ORION_MODEL", () => {
     const state = tempState();
-    loadConfig(state, { RAFEEQ_OWNER_NAME: "Maria", RAFEEQ_OWNER_PHONE: "+16175550100" });
-    const again = loadConfig(state, { RAFEEQ_OWNER_NAME: "Someone Else", RAFEEQ_OWNER_PHONE: "+19999999999", RAFEEQ_COMPUTER: "none" });
+    loadConfig(state, { ORION_OWNER_NAME: "Maria", ORION_OWNER_PHONE: "+16175550100" });
+    const again = loadConfig(state, { ORION_OWNER_NAME: "Someone Else", ORION_OWNER_PHONE: "+19999999999", ORION_COMPUTER: "none" });
     expect(again.owner.name).toBe("Maria");
     expect(again.owner.phones).toEqual(["+16175550100"]);
     expect(again.computer.mode).toBe("auto");
-    const swapped = loadConfig(state, { RAFEEQ_MODEL: "openai-compatible/gpt-5" });
+    const swapped = loadConfig(state, { ORION_MODEL: "openai-compatible/gpt-5" });
     expect(swapped.model.primary).toBe("openai-compatible/gpt-5");
     // The override is per process; the file keeps what was saved.
     expect(state.readJson<{ model: { primary: string } }>("config.json", { model: { primary: "" } }).model.primary).toBe(DEFAULT_MODEL);
   });
 
-  it("seeds owner.claimOnFirstContact from RAFEEQ_CLAIM_OWNER_ON_FIRST_CONTACT only when set", () => {
-    const off = loadConfig(tempState(), { RAFEEQ_OWNER_NAME: "Maria" });
+  it("seeds owner.claimOnFirstContact from ORION_CLAIM_OWNER_ON_FIRST_CONTACT only when set", () => {
+    const off = loadConfig(tempState(), { ORION_OWNER_NAME: "Maria" });
     expect(off.owner.claimOnFirstContact).toBeUndefined();
-    const on = loadConfig(tempState(), { RAFEEQ_OWNER_NAME: "Maria", RAFEEQ_CLAIM_OWNER_ON_FIRST_CONTACT: "1" });
+    const on = loadConfig(tempState(), { ORION_OWNER_NAME: "Maria", ORION_CLAIM_OWNER_ON_FIRST_CONTACT: "1" });
     expect(on.owner.phones).toEqual([]);
     expect(on.owner.claimOnFirstContact).toBe(true);
-    const no = loadConfig(tempState(), { RAFEEQ_CLAIM_OWNER_ON_FIRST_CONTACT: "0" });
+    const no = loadConfig(tempState(), { ORION_CLAIM_OWNER_ON_FIRST_CONTACT: "0" });
     expect(no.owner.claimOnFirstContact).toBeUndefined();
-    const coded = loadConfig(tempState(), { RAFEEQ_CLAIM_OWNER_ON_FIRST_CONTACT: "1", RAFEEQ_OWNER_CLAIM_CODE: "  K7P2-QX9M  ", RAFEEQ_OWNER_CLAIM_EXPIRES_AT: "2026-11-01T00:00:00Z" });
+    const coded = loadConfig(tempState(), { ORION_CLAIM_OWNER_ON_FIRST_CONTACT: "1", ORION_OWNER_CLAIM_CODE: "  K7P2-QX9M  ", ORION_OWNER_CLAIM_EXPIRES_AT: "2026-11-01T00:00:00Z" });
     expect(coded.owner.claimCode).toBe("K7P2-QX9M");
     expect(coded.owner.claimExpiresAt).toBe("2026-11-01T00:00:00Z");
     expect(on.owner.claimCode).toBeUndefined();
@@ -76,7 +76,7 @@ describe("config", () => {
 
   it("ignores an invalid computer mode and fills gaps in a hand-edited file", () => {
     const state = tempState();
-    expect(loadConfig(state, { RAFEEQ_COMPUTER: "quantum" }).computer.mode).toBe("auto");
+    expect(loadConfig(state, { ORION_COMPUTER: "quantum" }).computer.mode).toBe("auto");
     state.writeJson("config.json", { version: 1, owner: { name: "M", phones: ["617 555 0100"] } });
     const cfg = loadConfig(state, {});
     expect(cfg.owner.name).toBe("M");

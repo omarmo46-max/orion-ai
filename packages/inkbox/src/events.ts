@@ -6,8 +6,8 @@
  * field is read defensively; the wire shape has moved between SDK versions and
  * will move again.
  */
-import { normalizePhone } from "@rafeeq-ai/core";
-import type { InboundMessage } from "@rafeeq-ai/core";
+import { normalizePhone } from "@orion-ai/core";
+import type { InboundMessage } from "@orion-ai/core";
 
 type Dict = Record<string, unknown>;
 
@@ -378,7 +378,7 @@ export function parseInkboxEvent(payload: unknown): InboundMessage | undefined {
     case "a2a.task.canceled":
       return parseA2ATaskCanceled(p, data, eventType);
     case "a2a.sent_task.updated":
-      // The peer's progress or answer on a task we sent with ask_rafeeq.
+      // The peer's progress or answer on a task we sent with ask_orion.
       return parseA2ATask(p, data, eventType, "sent");
     default:
       // sent, delivered, bounced, failed, read: nothing to prompt with. call.ended is

@@ -3,7 +3,7 @@
  * Commands receive this instead of touching process.* directly.
  */
 import path from "node:path";
-import { StateDir } from "@rafeeq-ai/core";
+import { StateDir } from "@orion-ai/core";
 import { palette, type Palette } from "./ansi.js";
 import type { CliIo } from "./io.js";
 
@@ -19,7 +19,7 @@ export interface CliContext {
 }
 
 export function resolveCliDataDir(env: NodeJS.ProcessEnv, cwd: string, explicit?: string): string {
-  const chosen = explicit ?? env.RAFEEQ_DATA_DIR?.trim() ?? ".rafeeq";
+  const chosen = explicit ?? env.ORION_DATA_DIR?.trim() ?? ".orion";
   return path.resolve(cwd, chosen);
 }
 

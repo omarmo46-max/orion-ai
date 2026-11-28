@@ -12,55 +12,55 @@ function provisioner(fake: ReturnType<typeof fakeFetch>) {
 describe("InkboxProvisioner.provisionIdentity", () => {
   it("creates a new identity with iMessage and maps the response", async () => {
     const fake = fakeFetch({
-      "GET /api/v1/identities/sam-rafeeq": { status: 404, body: { detail: "not found" } },
-      "POST /api/v1/identities/": (req: Recorded) => ({ body: rawIdentity({ id: "ident_2", agent_handle: (req.body as { agent_handle: string }).agent_handle, email_address: "sam-rafeeq@inkbox.ai", phone_number: null }) }),
+      "GET /api/v1/identities/sam-orion": { status: 404, body: { detail: "not found" } },
+      "POST /api/v1/identities/": (req: Recorded) => ({ body: rawIdentity({ id: "ident_2", agent_handle: (req.body as { agent_handle: string }).agent_handle, email_address: "sam-orion@inkbox.ai", phone_number: null }) }),
     });
-    const out = await provisioner(fake).provisionIdentity({ handle: "@Sam-Rafeeq", displayName: "Sam's Rafeeq", description: "Rafeeq AI agent" });
-    expect(out).toEqual({ identityId: "ident_2", handle: "sam-rafeeq", email: "sam-rafeeq@inkbox.ai", imessageEnabled: true, tunnelHost: "maria-rafeeq.tunnels.inkbox.ai" });
+    const out = await provisioner(fake).provisionIdentity({ handle: "@Sam-Orion", displayName: "Sam's Orion", description: "Orion AI agent" });
+    expect(out).toEqual({ identityId: "ident_2", handle: "sam-orion", email: "sam-orion@inkbox.ai", imessageEnabled: true, tunnelHost: "maria-orion.tunnels.inkbox.ai" });
     const post = fake.calls.find((c) => c.method === "POST")!;
-    expect(post.body).toEqual({ agent_handle: "sam-rafeeq", display_name: "Sam's Rafeeq", description: "Rafeeq AI agent", imessage_enabled: true });
+    expect(post.body).toEqual({ agent_handle: "sam-orion", display_name: "Sam's Orion", description: "Orion AI agent", imessage_enabled: true });
     expect(post.headers["x-api-key"]).toBe("ik_admin");
     expect(post.headers["content-type"]).toBe("application/json");
   });
 
   it("reuses an existing identity and enables iMessage on it when missing", async () => {
     const fake = fakeFetch({
-      "GET /api/v1/identities/maria-rafeeq": { body: rawIdentity({ imessage_enabled: false }) },
-      "PATCH /api/v1/identities/maria-rafeeq": { body: rawIdentity({ imessage_enabled: true }) },
+      "GET /api/v1/identities/maria-orion": { body: rawIdentity({ imessage_enabled: false }) },
+      "PATCH /api/v1/identities/maria-orion": { body: rawIdentity({ imessage_enabled: true }) },
     });
-    const out = await provisioner(fake).provisionIdentity({ handle: "maria-rafeeq", displayName: "x", reuseExisting: true });
+    const out = await provisioner(fake).provisionIdentity({ handle: "maria-orion", displayName: "x", reuseExisting: true });
     expect(out.imessageEnabled).toBe(true);
     expect(out.phone).toBe("+16505550123");
-    expect(fake.calls.map((c) => `${c.method} ${c.path}`)).toEqual(["GET /api/v1/identities/maria-rafeeq", "PATCH /api/v1/identities/maria-rafeeq"]);
+    expect(fake.calls.map((c) => `${c.method} ${c.path}`)).toEqual(["GET /api/v1/identities/maria-orion", "PATCH /api/v1/identities/maria-orion"]);
     expect(fake.calls[1]?.body).toEqual({ imessage_enabled: true });
   });
 
   it("does not patch an existing identity that already has what we want", async () => {
-    const fake = fakeFetch({ "GET /api/v1/identities/maria-rafeeq": { body: rawIdentity() } });
-    await provisioner(fake).provisionIdentity({ handle: "maria-rafeeq", displayName: "x", reuseExisting: true });
+    const fake = fakeFetch({ "GET /api/v1/identities/maria-orion": { body: rawIdentity() } });
+    await provisioner(fake).provisionIdentity({ handle: "maria-orion", displayName: "x", reuseExisting: true });
     expect(fake.calls).toHaveLength(1);
   });
 
   it("retries with -2, -3 suffixes on 409", async () => {
-    const taken = new Set(["sam-rafeeq", "sam-rafeeq-2"]);
+    const taken = new Set(["sam-orion", "sam-orion-2"]);
     const fake = fakeFetch({
-      "GET /api/v1/identities/sam-rafeeq": { status: 404 },
+      "GET /api/v1/identities/sam-orion": { status: 404 },
       "POST /api/v1/identities/": (req: Recorded) => {
         const h = (req.body as { agent_handle: string }).agent_handle;
         return taken.has(h) ? { status: 409, body: { detail: "handle taken" } } : { body: rawIdentity({ agent_handle: h, id: "ident_3" }) };
       },
     });
-    const out = await provisioner(fake).provisionIdentity({ handle: "sam-rafeeq", displayName: "x" });
-    expect(out.handle).toBe("sam-rafeeq-3");
-    expect(fake.calls.filter((c) => c.method === "POST").map((c) => (c.body as { agent_handle: string }).agent_handle)).toEqual(["sam-rafeeq", "sam-rafeeq-2", "sam-rafeeq-3"]);
+    const out = await provisioner(fake).provisionIdentity({ handle: "sam-orion", displayName: "x" });
+    expect(out.handle).toBe("sam-orion-3");
+    expect(fake.calls.filter((c) => c.method === "POST").map((c) => (c.body as { agent_handle: string }).agent_handle)).toEqual(["sam-orion", "sam-orion-2", "sam-orion-3"]);
   });
 
   it("throws InkboxPlanLimitError with the billing URL on 402", async () => {
     const fake = fakeFetch({
-      "GET /api/v1/identities/sam-rafeeq": { status: 404 },
+      "GET /api/v1/identities/sam-orion": { status: 404 },
       "POST /api/v1/identities/": { status: 402, body: { detail: "Identity limit reached for plan Free" } },
     });
-    const err = await provisioner(fake).provisionIdentity({ handle: "sam-rafeeq", displayName: "x" }).catch((e: unknown) => e);
+    const err = await provisioner(fake).provisionIdentity({ handle: "sam-orion", displayName: "x" }).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(InkboxPlanLimitError);
     expect((err as InkboxPlanLimitError).billingUrl).toBe(`${BASE}/console/billing`);
     expect((err as InkboxPlanLimitError).detail).toBe("Identity limit reached for plan Free");
@@ -69,13 +69,13 @@ describe("InkboxProvisioner.provisionIdentity", () => {
 
   it("retries without a phone number when the phone request is rate limited (a quota 429 has no Retry-After and is not retried as such)", async () => {
     const fake = fakeFetch({
-      "GET /api/v1/identities/sam-rafeeq": { status: 404 },
+      "GET /api/v1/identities/sam-orion": { status: 404 },
       "POST /api/v1/identities/": (req: Recorded) => {
         const body = req.body as { phone_number?: unknown };
-        return body.phone_number ? { status: 429, body: { detail: "phone inventory" } } : { body: rawIdentity({ agent_handle: "sam-rafeeq", phone_number: null }) };
+        return body.phone_number ? { status: 429, body: { detail: "phone inventory" } } : { body: rawIdentity({ agent_handle: "sam-orion", phone_number: null }) };
       },
     });
-    const out = await provisioner(fake).provisionIdentity({ handle: "sam-rafeeq", displayName: "x", phone: true });
+    const out = await provisioner(fake).provisionIdentity({ handle: "sam-orion", displayName: "x", phone: true });
     expect(out.phone).toBeUndefined();
     const posts = fake.calls.filter((c) => c.method === "POST");
     expect(posts).toHaveLength(2);
@@ -85,22 +85,22 @@ describe("InkboxProvisioner.provisionIdentity", () => {
 
   it("creates a fresh identity when the requested handle is already readable", async () => {
     const fake = fakeFetch({
-      "GET /api/v1/identities/sam-rafeeq": { body: rawIdentity({ id: "existing_identity", agent_handle: "sam-rafeeq" }) },
+      "GET /api/v1/identities/sam-orion": { body: rawIdentity({ id: "existing_identity", agent_handle: "sam-orion" }) },
       "POST /api/v1/identities/": (req: Recorded) => {
         const handle = (req.body as { agent_handle: string }).agent_handle;
-        return handle === "sam-rafeeq"
+        return handle === "sam-orion"
           ? { status: 409 }
           : { body: rawIdentity({ id: "new_identity", agent_handle: handle }) };
       },
     });
-    const identity = await provisioner(fake).provisionIdentity({ handle: "sam-rafeeq", displayName: "New user" });
-    expect(identity).toMatchObject({ identityId: "new_identity", handle: "sam-rafeeq-2" });
+    const identity = await provisioner(fake).provisionIdentity({ handle: "sam-orion", displayName: "New user" });
+    expect(identity).toMatchObject({ identityId: "new_identity", handle: "sam-orion-2" });
     expect(fake.calls.every((call) => call.method === "POST")).toBe(true);
   });
 
   it("surfaces other HTTP errors", async () => {
     const fake = fakeFetch({ "POST /api/v1/identities/": { status: 500, body: { detail: "db down" } } });
-    await expect(provisioner(fake).provisionIdentity({ handle: "sam-rafeeq", displayName: "x" })).rejects.toBeInstanceOf(InkboxHttpError);
+    await expect(provisioner(fake).provisionIdentity({ handle: "sam-orion", displayName: "x" })).rejects.toBeInstanceOf(InkboxHttpError);
   });
 });
 
@@ -112,34 +112,34 @@ describe("InkboxProvisioner: keys, webhooks, router, A2A", () => {
   });
 
   it("creates a signing key", async () => {
-    const fake = fakeFetch({ "POST /api/v1/identities/maria-rafeeq/signing-key": { body: { signing_key: "whsec_abc", created_at: "2026-10-03T00:00:00Z" } } });
-    expect(await provisioner(fake).createSigningKey("maria-rafeeq")).toBe("whsec_abc");
+    const fake = fakeFetch({ "POST /api/v1/identities/maria-orion/signing-key": { body: { signing_key: "whsec_abc", created_at: "2026-10-03T00:00:00Z" } } });
+    expect(await provisioner(fake).createSigningKey("maria-orion")).toBe("whsec_abc");
   });
 
   it("does not rotate a configured signing key when its value is unavailable", async () => {
     const fake = fakeFetch({
-      "GET /api/v1/identities/maria-rafeeq/signing-key": { body: { configured: true } },
+      "GET /api/v1/identities/maria-orion/signing-key": { body: { configured: true } },
     });
-    await expect(provisioner(fake).ensureSigningKey("maria-rafeeq")).rejects.toThrow("--rotate-signing-key");
+    await expect(provisioner(fake).ensureSigningKey("maria-orion")).rejects.toThrow("--rotate-signing-key");
     expect(fake.calls.map((call) => call.method)).toEqual(["GET"]);
   });
 
   it("reuses a known signing key and rotates only when requested", async () => {
     const fake = fakeFetch({
-      "GET /api/v1/identities/maria-rafeeq/signing-key": { body: { configured: true } },
-      "POST /api/v1/identities/maria-rafeeq/signing-key": { body: { signing_key: "whsec_rotated" } },
+      "GET /api/v1/identities/maria-orion/signing-key": { body: { configured: true } },
+      "POST /api/v1/identities/maria-orion/signing-key": { body: { signing_key: "whsec_rotated" } },
     });
-    expect(await provisioner(fake).ensureSigningKey("maria-rafeeq", { knownSigningKey: "whsec_saved" })).toBe("whsec_saved");
+    expect(await provisioner(fake).ensureSigningKey("maria-orion", { knownSigningKey: "whsec_saved" })).toBe("whsec_saved");
     expect(fake.calls.map((call) => call.method)).toEqual(["GET"]);
-    expect(await provisioner(fake).ensureSigningKey("maria-rafeeq", { rotate: true })).toBe("whsec_rotated");
+    expect(await provisioner(fake).ensureSigningKey("maria-orion", { rotate: true })).toBe("whsec_rotated");
   });
 
   it("creates an initial signing key when none is configured", async () => {
     const fake = fakeFetch({
-      "GET /api/v1/identities/maria-rafeeq/signing-key": { body: { configured: false } },
-      "POST /api/v1/identities/maria-rafeeq/signing-key": { body: { signing_key: "whsec_first" } },
+      "GET /api/v1/identities/maria-orion/signing-key": { body: { configured: false } },
+      "POST /api/v1/identities/maria-orion/signing-key": { body: { signing_key: "whsec_first" } },
     });
-    expect(await provisioner(fake).ensureSigningKey("maria-rafeeq")).toBe("whsec_first");
+    expect(await provisioner(fake).ensureSigningKey("maria-orion")).toBe("whsec_first");
   });
 
   it("subscribes webhooks with the default event list and returns the one-time signing key", async () => {
@@ -174,34 +174,34 @@ describe("InkboxProvisioner: keys, webhooks, router, A2A", () => {
 
   it("reads the router info", async () => {
     const fake = fakeFetch({
-      "GET /api/v1/imessage/triage-number": { body: { number: "+14155550199", connect_command: "connect @maria-rafeeq", sms_link: "sms:+14155550199&body=connect%20%40maria-rafeeq", connect_qr_png_data_url: "data:image/png;base64,AAAA" } },
+      "GET /api/v1/imessage/triage-number": { body: { number: "+14155550199", connect_command: "connect @maria-orion", sms_link: "sms:+14155550199&body=connect%20%40maria-orion", connect_qr_png_data_url: "data:image/png;base64,AAAA" } },
     });
-    expect(await provisioner(fake).routerInfo()).toEqual({ number: "+14155550199", connectCommand: "connect @maria-rafeeq", smsLink: "sms:+14155550199&body=connect%20%40maria-rafeeq", qrPngDataUrl: "data:image/png;base64,AAAA" });
+    expect(await provisioner(fake).routerInfo()).toEqual({ number: "+14155550199", connectCommand: "connect @maria-orion", smsLink: "sms:+14155550199&body=connect%20%40maria-orion", qrPngDataUrl: "data:image/png;base64,AAAA" });
   });
 
   it("enables A2A and adds an allow rule, treating a duplicate rule as success", async () => {
     const fake = fakeFetch({
-      "PUT /api/v1/identities/maria-rafeeq/a2a/settings": { body: { enabled: true } },
-      "POST /api/v1/identities/maria-rafeeq/a2a/contact-rules": { status: 409, body: { detail: { code: "duplicate_contact_rule", existing_rule_id: "r1" } } },
-      "GET /api/v1/identities/maria-rafeeq/a2a/contact-rules": { body: [{ action: "allow", match_type: "handle", match_target: "sam-rafeeq", direction: "both" }] },
+      "PUT /api/v1/identities/maria-orion/a2a/settings": { body: { enabled: true } },
+      "POST /api/v1/identities/maria-orion/a2a/contact-rules": { status: 409, body: { detail: { code: "duplicate_contact_rule", existing_rule_id: "r1" } } },
+      "GET /api/v1/identities/maria-orion/a2a/contact-rules": { body: [{ action: "allow", match_type: "handle", match_target: "sam-orion", direction: "both" }] },
     });
     const p = provisioner(fake);
-    await p.enableA2A("maria-rafeeq");
-    await p.addContactRule("maria-rafeeq", "@sam-rafeeq");
+    await p.enableA2A("maria-orion");
+    await p.addContactRule("maria-orion", "@sam-orion");
     expect(fake.calls[0]?.body).toEqual({ enabled: true });
     // Same wire shape as the SDK's A2AResource.addContactRule; `handle` is not a wire field.
-    expect(fake.calls[1]?.body).toEqual({ action: "allow", match_type: "handle", match_target: "sam-rafeeq", direction: "both" });
+    expect(fake.calls[1]?.body).toEqual({ action: "allow", match_type: "handle", match_target: "sam-orion", direction: "both" });
     expect(fake.calls[1]?.body).not.toHaveProperty("handle");
   });
 
   it.each(["block", "missing"])("does not report a %s contact-rule conflict as allowed", async (action) => {
     const fake = fakeFetch({
-      "POST /api/v1/identities/maria-rafeeq/a2a/contact-rules": { status: 409 },
-      "GET /api/v1/identities/maria-rafeeq/a2a/contact-rules": {
-        body: action === "missing" ? [] : [{ action, match_type: "handle", match_target: "sam-rafeeq", direction: "both" }],
+      "POST /api/v1/identities/maria-orion/a2a/contact-rules": { status: 409 },
+      "GET /api/v1/identities/maria-orion/a2a/contact-rules": {
+        body: action === "missing" ? [] : [{ action, match_type: "handle", match_target: "sam-orion", direction: "both" }],
       },
     });
-    await expect(provisioner(fake).addContactRule("maria-rafeeq", "sam-rafeeq")).rejects.toThrow("does not allow");
+    await expect(provisioner(fake).addContactRule("maria-orion", "sam-orion")).rejects.toThrow("does not allow");
     expect(fake.calls.map((call) => call.method)).toEqual(["POST", "GET"]);
   });
 
@@ -209,14 +209,14 @@ describe("InkboxProvisioner: keys, webhooks, router, A2A", () => {
     const fake = fakeFetch({
       "POST /api/v1/a2a/invitations": { body: { id: "inv_1", invitation_url: "https://inkbox.ai/i/abc", invitation_token: "abc", agent_handoff_prompt: "Accept with ..." } },
       "DELETE /api/v1/identities/gone": { status: 404 },
-      "DELETE /api/v1/identities/maria-rafeeq": { status: 204 },
+      "DELETE /api/v1/identities/maria-orion": { status: 204 },
     });
     const p = provisioner(fake);
-    const inv = await p.createInvitation({ peerHandles: ["@maria-rafeeq"], recipientEmail: "sam@example.com", expiresInSeconds: 86400 });
+    const inv = await p.createInvitation({ peerHandles: ["@maria-orion"], recipientEmail: "sam@example.com", expiresInSeconds: 86400 });
     expect(inv).toEqual({ id: "inv_1", invitationUrl: "https://inkbox.ai/i/abc", invitationToken: "abc", agentHandoffPrompt: "Accept with ..." });
-    expect(fake.calls[0]?.body).toEqual({ peer_agent_handles: ["maria-rafeeq"], recipient_email: "sam@example.com", expires_in_seconds: 86400 });
+    expect(fake.calls[0]?.body).toEqual({ peer_agent_handles: ["maria-orion"], recipient_email: "sam@example.com", expires_in_seconds: 86400 });
     await expect(p.deleteIdentity("gone")).resolves.toBeUndefined();
-    await expect(p.deleteIdentity("maria-rafeeq")).resolves.toBeUndefined();
+    await expect(p.deleteIdentity("maria-orion")).resolves.toBeUndefined();
   });
 });
 

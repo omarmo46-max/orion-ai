@@ -1,7 +1,7 @@
 {
-  "name": "@rafeeq-ai/cli",
+  "name": "@orion-ai/cli",
   "version": "0.1.0",
-  "description": "rafeeq CLI: init, dev, deploy to Maritime, connect, invite, trust, status",
+  "description": "orion CLI: init, dev, deploy to Maritime, connect, invite, trust, status",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -27,9 +27,9 @@
     "dev": "node --import tsx src/bin.ts dev"
   },
   "dependencies": {
-    "@rafeeq-ai/core": "workspace:*",
-    "@rafeeq-ai/inkbox": "workspace:*",
-    "@rafeeq-ai/server": "workspace:*",
+    "@orion-ai/core": "workspace:*",
+    "@orion-ai/inkbox": "workspace:*",
+    "@orion-ai/server": "workspace:*",
     "@inkbox/sdk": "^0.7.13",
     "maritime-sdk": "^0.9.0"
   },
@@ -40,6 +40,6 @@
     "tsx": "^4.19.0"
   },
   "bin": {
-    "rafeeq": "./dist/bin.js"
+    "orion": "./dist/bin.js"
   }
 }

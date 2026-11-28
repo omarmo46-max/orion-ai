@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * Two Rafeeq AI agents plan a dinner over A2A, with no network and no API keys.
+ * Two Orion AI agents plan a dinner over A2A, with no network and no API keys.
  *
  *   pnpm -r build
  *   node examples/dinner-a2a.mjs
  *
  * Maria and Sam are partners. Each has an agent booted with the real server code
- * (`boot` from @rafeeq-ai/server). Two things are stubbed:
+ * (`boot` from @orion-ai/server). Two things are stubbed:
  *
  *   - the model: Pi's faux provider plays back scripted tool calls and replies;
  *   - the transport: a fake `fetch` stands in for Inkbox. A JSON-RPC SendMessage
@@ -151,7 +151,7 @@ function json(value, status = 200) {
 }
 
 async function startAgent(wire, me, peer) {
-  const dir = mkdtempSync(join(tmpdir(), `rafeeq-${me.handle}-`));
+  const dir = mkdtempSync(join(tmpdir(), `orion-${me.handle}-`));
   const state = new StateDir(dir);
   state.ensure();
   // The owner's address book: the peer is a partner whose agent has a known handle.
@@ -162,14 +162,14 @@ async function startAgent(wire, me, peer) {
   models.setProvider(faux.provider);
 
   const env = {
-    RAFEEQ_DATA_DIR: dir,
-    RAFEEQ_OWNER_NAME: me.name,
-    RAFEEQ_OWNER_PHONE: me.phone,
-    RAFEEQ_OWNER_TIMEZONE: "America/New_York",
-    RAFEEQ_AGENT_NAME: `${me.name}'s Rafeeq`,
-    RAFEEQ_MODEL: `faux-${me.handle}/faux-1`,
-    RAFEEQ_COMPUTER: "none",
-    RAFEEQ_SKILLS_DIR: join(dir, "no-skills"),
+    ORION_DATA_DIR: dir,
+    ORION_OWNER_NAME: me.name,
+    ORION_OWNER_PHONE: me.phone,
+    ORION_OWNER_TIMEZONE: "America/New_York",
+    ORION_AGENT_NAME: `${me.name}'s Orion`,
+    ORION_MODEL: `faux-${me.handle}/faux-1`,
+    ORION_COMPUTER: "none",
+    ORION_SKILLS_DIR: join(dir, "no-skills"),
     // An Inkbox key and handle switch the A2A client on; the fake fetch answers for Inkbox.
     INKBOX_API_KEY: "ik_demo",
     INKBOX_AGENT_HANDLE: me.handle,
@@ -187,7 +187,7 @@ async function startAgent(wire, me, peer) {
   return agent;
 }
 
-/** The owner typing in the local chat channel (what `rafeeq chat` does over HTTP). */
+/** The owner typing in the local chat channel (what `orion chat` does over HTTP). */
 function ownerSays(agent, text) {
   return agent.app.runtime.handleInbound({
     id: `chat_${Math.random().toString(36).slice(2)}`,
@@ -211,34 +211,34 @@ const toolCall = (name, args) => fauxAssistantMessage([fauxToolCall(name, args)]
 
 async function main() {
   const wire = new Wire();
-  const mariaId = { name: "Maria", handle: "maria-rafeeq", phone: "+14155550100" };
-  const samId = { name: "Sam", handle: "sam-rafeeq", phone: "+14155550199" };
+  const mariaId = { name: "Maria", handle: "maria-orion", phone: "+14155550100" };
+  const samId = { name: "Sam", handle: "sam-orion", phone: "+14155550199" };
   const maria = await startAgent(wire, mariaId, samId);
   const sam = await startAgent(wire, samId, mariaId);
 
   try {
     log("1. Maria asks her agent");
     maria.faux.setResponses([
-      toolCall("ask_rafeeq", {
+      toolCall("ask_orion", {
         contact: "Sam",
         intent: "propose_times",
         subject: "dinner with Maria and Sam",
-        text: "Hi, this is Maria's Rafeeq. Maria would like dinner with Sam this week. Thursday or Friday after 7 pm work for her. Which suits Sam?",
+        text: "Hi, this is Maria's Orion. Maria would like dinner with Sam this week. Thursday or Friday after 7 pm work for her. Which suits Sam?",
         payload: { slots: SLOTS, place_hint: "near the Mission" },
       }),
-      fauxAssistantMessage("Asked Sam's Rafeeq about Thursday or Friday near the Mission. I will tell you when it answers."),
+      fauxAssistantMessage("Asked Sam's Orion about Thursday or Friday near the Mission. I will tell you when it answers."),
     ]);
     // Sam's agent, when the task arrives: tell Sam, then accept Thursday with a typed OIP part.
     sam.faux.setResponses([
-      toolCall("notify_owner", { text: "Maria's Rafeeq asked about dinner this week, Thursday or Friday after 7 near the Mission. Thursday is open for you, so I said Thursday works." }),
-      toolCall("reply_rafeeq", {
+      toolCall("notify_owner", { text: "Maria's Orion asked about dinner this week, Thursday or Friday after 7 near the Mission. Thursday is open for you, so I said Thursday works." }),
+      toolCall("reply_orion", {
         taskId: "task_1",
         intent: "complete",
         text: "Sam can do Thursday Oct 8 at 7 pm. Anywhere near the Mission is fine.",
         oipIntent: "accept",
         payload: { slot: SLOTS[0] },
       }),
-      fauxAssistantMessage("Replied to Maria's Rafeeq."),
+      fauxAssistantMessage("Replied to Maria's Orion."),
     ]);
     // Maria's agent, when the accept arrives: tell Maria. Nothing to say back on the task itself.
     maria.faux.appendResponses([
@@ -247,13 +247,13 @@ async function main() {
     ]);
 
     const first = await ownerSays(maria, "Dinner with Sam this week, Thursday or Friday after 7.");
-    log(`  chat  Maria's Rafeeq -> Maria: ${first.reply}`);
-    check(/Asked Sam's Rafeeq/.test(first.reply ?? ""), "Maria's agent sent the request and told Maria it is waiting");
+    log(`  chat  Maria's Orion -> Maria: ${first.reply}`);
+    check(/Asked Sam's Orion/.test(first.reply ?? ""), "Maria's agent sent the request and told Maria it is waiting");
 
     await settle(() => maria.outbox.sent.some((m) => m.channel === "imessage" && /Thursday/.test(m.text)), "Maria to hear back from Sam's side");
     const samText = sam.outbox.sent.find((m) => m.channel === "imessage");
     check(samText !== undefined && samText.to === samId.phone, "Sam's agent texted Sam, not Maria");
-    check(samText !== undefined && /^Maria's agent \(@maria-rafeeq\) via /.test(samText.text), "the text to Sam names who asked");
+    check(samText !== undefined && /^Maria's agent \(@maria-orion\) via /.test(samText.text), "the text to Sam names who asked");
     const accept = wire.lines.find((l) => /reply complete\s+task_1/.test(l));
     check(accept !== undefined, "Sam's agent completed task_1 with an accept");
     const mariaText = maria.outbox.sent.find((m) => m.channel === "imessage");
@@ -261,24 +261,24 @@ async function main() {
 
     log("2. Maria says yes; her agent confirms in the same context");
     maria.faux.appendResponses([
-      toolCall("ask_rafeeq", {
+      toolCall("ask_orion", {
         contact: "Sam",
         intent: "confirm",
         contextId: "ctx_1",
         text: "Nopa, Thursday Oct 8, 7:00 pm, table for two, under Maria's name.",
         payload: { summary: "Nopa, Thu Oct 8, 7:00 pm, 2 people" },
       }),
-      fauxAssistantMessage("Told Sam's Rafeeq: Nopa, Thursday 7 pm. Next I will hold the table."),
+      fauxAssistantMessage("Told Sam's Orion: Nopa, Thursday 7 pm. Next I will hold the table."),
       fauxAssistantMessage(""),
     ]);
     sam.faux.appendResponses([
-      toolCall("notify_owner", { text: "Confirmed with Maria's Rafeeq: Nopa, Thursday Oct 8 at 7 pm, table for two." }),
-      toolCall("reply_rafeeq", { taskId: "task_2", intent: "complete", text: "Noted. Sam will be there." }),
+      toolCall("notify_owner", { text: "Confirmed with Maria's Orion: Nopa, Thursday Oct 8 at 7 pm, table for two." }),
+      toolCall("reply_orion", { taskId: "task_2", intent: "complete", text: "Noted. Sam will be there." }),
       fauxAssistantMessage("Replied."),
     ]);
 
     const second = await ownerSays(maria, "Yes. Book Nopa and tell Sam.");
-    log(`  chat  Maria's Rafeeq -> Maria: ${second.reply}`);
+    log(`  chat  Maria's Orion -> Maria: ${second.reply}`);
     await settle(() => wire.lines.some((l) => /reply complete\s+task_2/.test(l)), "Sam's agent to acknowledge the confirmation");
     await settle(() => sam.outbox.sent.filter((m) => m.channel === "imessage").length >= 2, "Sam to be told about the booking");
     check(wire.lines.some((l) => /SendMessage\s+task_2 in ctx_1/.test(l)), "the confirm reused A2A context ctx_1");
@@ -293,9 +293,9 @@ async function main() {
       log(`  @${agent.handle}: ${a2a.length} audit entries on a2a:ctx_1; inbound principals: ${[...inboundFrom].join(", ") || "none"}`);
     }
     const samInbound = new AuditLog(sam.state).read({ kinds: ["inbound"] }).find((e) => e.conversationKey === "a2a:ctx_1");
-    check(samInbound?.principal === "agent:maria-rafeeq", "Sam's agent resolved the caller to agent:maria-rafeeq (partner)");
+    check(samInbound?.principal === "agent:maria-orion", "Sam's agent resolved the caller to agent:maria-orion (partner)");
     const samPolicy = new AuditLog(sam.state).read({ kinds: ["policy"] }).filter((e) => e.conversationKey === "a2a:ctx_1" && e.detail.outcome === "allow").map((e) => e.detail.tool);
-    check(samPolicy.every((t) => t === "notify_owner" || t === "reply_rafeeq"), `policy allowed only notify_owner and reply_rafeeq for Maria's agent (got ${samPolicy.join(", ")})`);
+    check(samPolicy.every((t) => t === "notify_owner" || t === "reply_orion"), `policy allowed only notify_owner and reply_orion for Maria's agent (got ${samPolicy.join(", ")})`);
   } finally {
     await maria.app.close();
     await sam.app.close();

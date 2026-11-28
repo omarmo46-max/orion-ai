@@ -16,8 +16,8 @@
  */
 import { existsSync } from "node:fs";
 import { mkdirSync } from "node:fs";
-import type { RegisteredTool, ToolResultLike } from "@rafeeq-ai/core";
-import { checkPublicTarget, defineTool } from "@rafeeq-ai/core";
+import type { RegisteredTool, ToolResultLike } from "@orion-ai/core";
+import { checkPublicTarget, defineTool } from "@orion-ai/core";
 import { Type } from "typebox";
 import { desktopdBatchToolResult, desktopdToolResult, errorResult, isRecord, stableJson, type DesktopdResult } from "./result.js";
 import { ComputerActionSchema, ComputerBatchSchema, EmptySchema, MODEL_FRAME, RequestTakeoverSchema } from "./schema.js";
@@ -400,7 +400,7 @@ const BROWSER_CANDIDATES = [
   "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
 ];
 
-/** A Chromium-family browser on this machine, or undefined. `explicit` (RAFEEQ_BROWSER_PATH) wins. */
+/** A Chromium-family browser on this machine, or undefined. `explicit` (ORION_BROWSER_PATH) wins. */
 export function findBrowser(explicit?: string, exists: (p: string) => boolean = existsSync): string | undefined {
   if (explicit?.trim()) return exists(explicit.trim()) ? explicit.trim() : undefined;
   return BROWSER_CANDIDATES.find((p) => exists(p));
@@ -417,10 +417,10 @@ export interface PlaywrightLaunchOptions {
 export function playwrightLauncher(opts: PlaywrightLaunchOptions): LocalBrowserLauncher {
   return async () => {
     const pw = await (opts.importPlaywright ?? (() => import(/* @vite-ignore */ "playwright-core" as string)))().catch(() => {
-      throw new Error("The local browser needs the playwright-core package (pnpm add playwright-core) and a Chromium or Chrome install (set RAFEEQ_BROWSER_PATH).");
+      throw new Error("The local browser needs the playwright-core package (pnpm add playwright-core) and a Chromium or Chrome install (set ORION_BROWSER_PATH).");
     });
     const executablePath = findBrowser(opts.executablePath);
-    if (!executablePath) throw new Error("No Chromium or Chrome found. Install one or set RAFEEQ_BROWSER_PATH to its path.");
+    if (!executablePath) throw new Error("No Chromium or Chrome found. Install one or set ORION_BROWSER_PATH to its path.");
     mkdirSync(opts.profileDir, { recursive: true });
     const asRoot = typeof process.getuid === "function" && process.getuid() === 0;
     const context = await pw.chromium.launchPersistentContext(opts.profileDir, {

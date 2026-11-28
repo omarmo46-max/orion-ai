@@ -33,7 +33,7 @@ export interface DetectComputerOptions {
    * of "auto" (no desktopd, no Maritime key) and lets mode "local" work. Unset: local is off in auto.
    */
   localDir?: string;
-  /** RAFEEQ_BROWSER_PATH: the Chromium or Chrome to drive. Otherwise common install paths are tried. */
+  /** ORION_BROWSER_PATH: the Chromium or Chrome to drive. Otherwise common install paths are tried. */
   localBrowserPath?: string;
   /** Test seam: replaces the real Playwright launcher. */
   localLauncher?: LocalBrowserLauncher;

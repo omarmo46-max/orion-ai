@@ -13,7 +13,7 @@ importers:
 
   .:
     devDependencies:
-      '@rafeeq-ai/cli':
+      '@orion-ai/cli':
         specifier: workspace:*
         version: link:packages/cli
       '@types/node':
@@ -28,7 +28,7 @@ importers:
 
   packages/ample:
     dependencies:
-      '@rafeeq-ai/core':
+      '@orion-ai/core':
         specifier: workspace:*
         version: link:../core
       typebox:
@@ -53,7 +53,7 @@ importers:
       '@earendil-works/pi-mcp':
         specifier: ^1.0.1
         version: 1.0.1
-      '@rafeeq-ai/core':
+      '@orion-ai/core':
         specifier: workspace:*
         version: link:../core
       typebox:
@@ -75,7 +75,7 @@ importers:
       '@earendil-works/pi-mcp':
         specifier: ^1.0.1
         version: 1.0.1
-      '@rafeeq-ai/core':
+      '@orion-ai/core':
         specifier: workspace:*
         version: link:../core
       typebox:
@@ -97,13 +97,13 @@ importers:
       '@inkbox/sdk':
         specifier: ^0.7.13
         version: 0.7.13(patch_hash=d2cbc7120b5a1808aff1ca453d6bc5e6f3529755b63ce08ddacac64bcb416286)
-      '@rafeeq-ai/core':
+      '@orion-ai/core':
         specifier: workspace:*
         version: link:../core
-      '@rafeeq-ai/inkbox':
+      '@orion-ai/inkbox':
         specifier: workspace:*
         version: link:../inkbox
-      '@rafeeq-ai/server':
+      '@orion-ai/server':
         specifier: workspace:*
         version: link:../server
       maritime-sdk:
@@ -128,7 +128,7 @@ importers:
       '@earendil-works/pi-mcp':
         specifier: ^1.0.1
         version: 1.0.1
-      '@rafeeq-ai/core':
+      '@orion-ai/core':
         specifier: workspace:*
         version: link:../core
       typebox:
@@ -151,7 +151,7 @@ importers:
 
   packages/context:
     dependencies:
-      '@rafeeq-ai/core':
+      '@orion-ai/core':
         specifier: workspace:*
         version: link:../core
       typebox:
@@ -207,13 +207,13 @@ importers:
       '@inkbox/sdk':
         specifier: ^0.7.13
         version: 0.7.13(patch_hash=d2cbc7120b5a1808aff1ca453d6bc5e6f3529755b63ce08ddacac64bcb416286)
-      '@rafeeq-ai/core':
+      '@orion-ai/core':
         specifier: workspace:*
         version: link:../core
-      '@rafeeq-ai/inkbox':
+      '@orion-ai/inkbox':
         specifier: workspace:*
         version: link:../inkbox
-      '@rafeeq-ai/telegram':
+      '@orion-ai/telegram':
         specifier: workspace:*
         version: link:../telegram
       maritime-sdk:
@@ -235,7 +235,7 @@ importers:
       '@inkbox/sdk':
         specifier: ^0.7.13
         version: 0.7.13(patch_hash=d2cbc7120b5a1808aff1ca453d6bc5e6f3529755b63ce08ddacac64bcb416286)
-      '@rafeeq-ai/core':
+      '@orion-ai/core':
         specifier: workspace:*
         version: link:../core
       typebox:
@@ -254,7 +254,7 @@ importers:
 
   packages/keenable:
     dependencies:
-      '@rafeeq-ai/core':
+      '@orion-ai/core':
         specifier: workspace:*
         version: link:../core
       typebox:
@@ -273,7 +273,7 @@ importers:
 
   packages/media:
     dependencies:
-      '@rafeeq-ai/core':
+      '@orion-ai/core':
         specifier: workspace:*
         version: link:../core
       mammoth:
@@ -295,10 +295,10 @@ importers:
 
   packages/network:
     dependencies:
-      '@rafeeq-ai/core':
+      '@orion-ai/core':
         specifier: workspace:*
         version: link:../core
-      '@rafeeq-ai/inkbox':
+      '@orion-ai/inkbox':
         specifier: workspace:*
         version: link:../inkbox
       typebox:
@@ -317,7 +317,7 @@ importers:
 
   packages/payments:
     dependencies:
-      '@rafeeq-ai/core':
+      '@orion-ai/core':
         specifier: workspace:*
         version: link:../core
       '@stripe/link-sdk':
@@ -351,43 +351,43 @@ importers:
       '@inkbox/sdk':
         specifier: ^0.7.13
         version: 0.7.13(patch_hash=d2cbc7120b5a1808aff1ca453d6bc5e6f3529755b63ce08ddacac64bcb416286)
-      '@rafeeq-ai/ample':
+      '@orion-ai/ample':
         specifier: workspace:*
         version: link:../ample
-      '@rafeeq-ai/apps':
+      '@orion-ai/apps':
         specifier: workspace:*
         version: link:../apps
-      '@rafeeq-ai/atomicmail':
+      '@orion-ai/atomicmail':
         specifier: workspace:*
         version: link:../atomicmail
-      '@rafeeq-ai/computer':
+      '@orion-ai/computer':
         specifier: workspace:*
         version: link:../computer
-      '@rafeeq-ai/context':
+      '@orion-ai/context':
         specifier: workspace:*
         version: link:../context
-      '@rafeeq-ai/core':
+      '@orion-ai/core':
         specifier: workspace:*
         version: link:../core
-      '@rafeeq-ai/inkbox':
+      '@orion-ai/inkbox':
         specifier: workspace:*
         version: link:../inkbox
-      '@rafeeq-ai/keenable':
+      '@orion-ai/keenable':
         specifier: workspace:*
         version: link:../keenable
-      '@rafeeq-ai/media':
+      '@orion-ai/media':
         specifier: workspace:*
         version: link:../media
-      '@rafeeq-ai/network':
+      '@orion-ai/network':
         specifier: workspace:*
         version: link:../network
-      '@rafeeq-ai/payments':
+      '@orion-ai/payments':
         specifier: workspace:*
         version: link:../payments
-      '@rafeeq-ai/telegram':
+      '@orion-ai/telegram':
         specifier: workspace:*
         version: link:../telegram
-      '@rafeeq-ai/whatsapp':
+      '@orion-ai/whatsapp':
         specifier: workspace:*
         version: link:../whatsapp
       typebox:
@@ -406,7 +406,7 @@ importers:
 
   packages/telegram:
     dependencies:
-      '@rafeeq-ai/core':
+      '@orion-ai/core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -444,7 +444,7 @@ importers:
 
   packages/whatsapp:
     dependencies:
-      '@rafeeq-ai/core':
+      '@orion-ai/core':
         specifier: workspace:*
         version: link:../core
       '@whiskeysockets/baileys':

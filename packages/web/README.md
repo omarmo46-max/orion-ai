@@ -1,4 +1,4 @@
-# @rafeeq-ai/web
+# @orion-ai/web
 
 The website: public pages, email accounts on MongoDB, and a dashboard that talks to each person's own agent.
 
@@ -8,8 +8,8 @@ The website: public pages, email accounts on MongoDB, and a dashboard that talks
 WEB_MONGODB_URI=mongodb+srv://...   # required in production
 WEB_SECRET_KEY=$(openssl rand -base64 32)   # required in production: encrypts API keys and tokens
 WEB_PUBLIC_URL=https://your-domain.com
-WEB_BRAND="Rafeeq AI"           # optional
-pnpm --filter @rafeeq-ai/web build && pnpm --filter @rafeeq-ai/web start
+WEB_BRAND="Orion AI"           # optional
+pnpm --filter @orion-ai/web build && pnpm --filter @orion-ai/web start
 ```
 
 Without `WEB_MONGODB_URI` it runs on in-memory storage for local trials (accounts are lost on restart).
@@ -25,8 +25,8 @@ Every page shows the assistant's real state, read from its owner API (`GET /owne
 
 ## Connecting an agent
 
-1. In the dashboard open Connection and enter the agent's public https address and its `RAFEEQ_CHAT_TOKEN`.
-2. The first time, the page shows a callback secret once. Put it on the agent as `RAFEEQ_WEB_URL` and `RAFEEQ_WEB_SECRET`.
+1. In the dashboard open Connection and enter the agent's public https address and its `ORION_CHAT_TOKEN`.
+2. The first time, the page shows a callback secret once. Put it on the agent as `ORION_WEB_URL` and `ORION_WEB_SECRET`.
 3. The dashboard then reads `/status`, sends dashboard actions to `/chat` as commands, and hands model settings to `PUT /model`.
 
 ## Your own AI model
@@ -50,3 +50,15 @@ Passwords: scrypt. Sessions: random cookie (hash stored), HttpOnly, SameSite=Lax
 | `WEB_CONTACT_EMAIL`, `WEB_GOVERNING_LAW` | Shown in the Terms and Privacy pages. |
 
 Data export and account deletion now include each assistant: export reads its memory, journal, contacts and schedules; deletion asks it to erase them (assistants started here are stopped and their folder deleted). If an assistant cannot be reached the account is kept unless the person ticks "delete anyway".
+
+## Backup and restore
+
+Set `WEB_BACKUP_DIR` (a disk or mount that is **not** this server's own disk) and the site writes an encrypted backup every `WEB_BACKUP_HOURS` (default 24) and keeps the newest `WEB_BACKUP_KEEP` (default 7). It covers the account file (`WEB_DATA_DIR`) and every assistant started here (`WEB_AGENTS_DIR`): memory, journal, contacts, schedules and keys. Not covered: MongoDB (use `mongodump`), assistants you run yourself, and the browser profile.
+
+The key is `WEB_BACKUP_KEY` (`openssl rand -base64 32`), or `WEB_SECRET_KEY` when that is unset. Store it away from the server: without it a backup cannot be opened. Restore on a new server with the same `WEB_SECRET_KEY`:
+
+```bash
+WEB_DATA_DIR=... WEB_AGENTS_DIR=... WEB_BACKUP_KEY=... node dist/main.js restore /path/orion-web-backup-20261128-120000.tar.gz.enc
+```
+
+It refuses to overwrite folders that already hold data unless you add `--force`. Then start the site; assistants are started again from the restored registry. Needs `tar` on the machine.

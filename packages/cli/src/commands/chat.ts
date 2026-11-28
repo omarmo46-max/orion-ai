@@ -1,4 +1,4 @@
-/** `rafeeq chat "<message>"`: talk to a running agent, locally or through Maritime. */
+/** `orion chat "<message>"`: talk to a running agent, locally or through Maritime. */
 import { parse, str, type OptionSpec } from "../args.js";
 import type { CliContext } from "../context.js";
 import { CliError, UsageError, fetchOf } from "../io.js";
@@ -14,7 +14,7 @@ export const chatOptions: OptionSpec = {
 export async function runChat(ctx: CliContext, argv: string[]): Promise<number> {
   const { values, positionals } = parse("chat", argv, chatOptions);
   const message = positionals.join(" ").trim();
-  if (!message) throw new UsageError('chat needs a message: rafeeq chat "what is on my calendar today"', "chat");
+  if (!message) throw new UsageError('chat needs a message: orion chat "what is on my calendar today"', "chat");
   const agent = str(values, "agent");
   const conversationId = str(values, "conversation");
   const f = fetchOf(ctx.io);
@@ -25,7 +25,7 @@ export async function runChat(ctx: CliContext, argv: string[]): Promise<number> 
     if (!apiKey) throw new CliError("MARITIME_API_KEY is required for --agent.");
     result = await chatWithAgent({ apiKey, baseUrl: maritimeBaseUrl(ctx.env), fetchImpl: f }, agent, message, conversationId);
   } else {
-    result = await localChat(f, str(values, "url") ?? DEFAULT_LOCAL_URL, { message, source: "cli", conversation_id: conversationId }, ctx.env.RAFEEQ_CHAT_TOKEN);
+    result = await localChat(f, str(values, "url") ?? DEFAULT_LOCAL_URL, { message, source: "cli", conversation_id: conversationId }, ctx.env.ORION_CHAT_TOKEN);
   }
   if (result.response === null || result.response === undefined) {
     throw new CliError(`The agent did not answer${result.error ? `: ${result.error}` : "."}`);

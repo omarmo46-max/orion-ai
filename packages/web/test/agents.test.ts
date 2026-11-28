@@ -22,7 +22,7 @@ async function boot(opts: { erase: number }) {
     const u = String(url);
     if (u.endsWith("/owner/erase")) { erased.push(u); return new Response("{}", { status: opts.erase }); }
     if (u.endsWith("/owner/export")) return new Response(JSON.stringify({ memory: { durable: "likes tea" } }), { status: 200 });
-    if (u.endsWith("/status")) return new Response("{}", { status: (init?.headers as any)?.["x-rafeeq-token"] === "tok-r" ? 200 : 401 });
+    if (u.endsWith("/status")) return new Response("{}", { status: (init?.headers as any)?.["x-orion-token"] === "tok-r" ? 200 : 401 });
     return new Response("{}", { status: 404 });
   }) as typeof fetch;
   const server = createWebServer({ store, config, fetchImpl, provisioner: provisioner as any, lookup: async () => ["1.1.1.1"], mailer: { send: async (_t, _s, text) => void mails.push(text) } });

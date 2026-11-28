@@ -2,8 +2,8 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { StateDir } from "@rafeeq-ai/core";
-import { DEFAULT_WEBHOOK_EVENTS } from "@rafeeq-ai/inkbox";
+import { StateDir } from "@orion-ai/core";
+import { DEFAULT_WEBHOOK_EVENTS } from "@orion-ai/inkbox";
 import { ensureWebhookSubscription, readWebhookSecrets, writeWebhookSecrets } from "../src/webhook-setup.js";
 
 type Subscription = { id: string; url: string; eventTypes: string[] };
@@ -51,7 +51,7 @@ function fakes(opts: { existing?: Subscription[]; configured?: boolean } = {}) {
 const url = "https://pub.example/webhooks/inkbox";
 describe("webhook setup", () => {
   let dir: string;
-  beforeEach(() => (dir = mkdtempSync(join(tmpdir(), "rafeeq-wh-"))));
+  beforeEach(() => (dir = mkdtempSync(join(tmpdir(), "orion-wh-"))));
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
   it("round-trips through secrets/webhook.json", () => {
